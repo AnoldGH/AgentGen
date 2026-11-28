@@ -1,0 +1,37 @@
+[19:04:50] tracelab: 665453 req, 8058 sessions, 52 clients; fits=['user', 'aggregate'], primary=user
+[19:06:38] fit client=user: 52 clients, gen 665838 req (108s) {'rate_rel_err_total': 0.001, 'rate_window_corr': 1.0, 'rate_window_mape': 0.001, 'cv_window_median_real': 1.1, 'cv_window_median_gen': 0.933, 'cv_window_ks': 0.185, 'cv_window_corr': 0.704, 'in_tokens_ks': 0.001, 'in_tokens_w1_rel': 0.001, 'in_tokens_median_real': 132092.0, 'in_tokens_median_gen': 132203.5, 'out_tokens_ks': 0.001, 'out_tokens_w1_rel': 0.003, 'out_tokens_median_real': 249.0, 'out_tokens_median_gen': 249.0, 'spearman_in_out_real': 0.127, 'spearman_in_out_gen': 0.674, 'pattern_share_weibull': 0.515}
+[19:07:51] fit client=aggregate: 1 clients, gen 665764 req (72s) {'rate_rel_err_total': 0.0, 'rate_window_corr': 1.0, 'rate_window_mape': 0.001, 'cv_window_median_real': 1.1, 'cv_window_median_gen': 0.97, 'cv_window_ks': 0.128, 'cv_window_corr': 0.829, 'in_tokens_ks': 0.001, 'in_tokens_w1_rel': 0.001, 'in_tokens_median_real': 132092.0, 'in_tokens_median_gen': 132114.5, 'out_tokens_ks': 0.002, 'out_tokens_w1_rel': 0.004, 'out_tokens_median_real': 249.0, 'out_tokens_median_gen': 249.0, 'spearman_in_out_real': 0.127, 'spearman_in_out_gen': 0.869, 'pattern_share_weibull': 0.602}
+[19:08:11] slice from 2026-05-04 14:49:36.144999981: real 15444 req, SG 15423 req (+warm-up 9769/9809); K=13
+[19:08:26] real: hit_inf=0.988 ttl5m=0.925 ttl5m_end=0.931 deployed=0.977 lag1=0.995 grow=0.989 act=12.7 (9s)
+[19:08:54] a_unique: hit_inf=0.000 ttl5m=0.000 lag1=nan grow=nan act=0.0 (29s)
+[19:09:22] b_random: hit_inf=0.629 ttl5m=0.615 lag1=0.049 grow=0.502 act=12.9 (27s)
+[19:09:46] c_conv: hit_inf=0.686 ttl5m=0.603 lag1=0.284 grow=0.501 act=27.1 (25s)
+[19:10:07] c_conv_sgitt: hit_inf=0.485 ttl5m=0.218 lag1=0.298 grow=0.502 act=150.4 (20s)
+[19:10:29] d_oracle: hit_inf=0.922 ttl5m=0.608 lag1=0.963 grow=1.000 act=39.4 (22s)
+[19:10:30] closed loop:
+                       workload  slow  wait_mean   wait_p99  stretch_wmean  inflight_peak  dep_violation
+0             real, closed-loop  0.50      0.005      0.000          0.938              6          0.000
+1             real, closed-loop  0.75      0.031      1.108          0.969              6          0.000
+2             real, closed-loop  1.00      0.042      1.526          1.000              8          0.000
+3             real, closed-loop  1.25      0.570     11.004          1.038             10          0.000
+4             real, closed-loop  1.50      1.041     15.432          1.075             10          0.000
+5             real, closed-loop  2.00      3.717     37.651          1.174             15          0.000
+6             real, closed-loop  3.00     19.923    105.337          1.526             21          0.000
+7             real, closed-loop  4.00     54.209    187.499          2.133             23          0.000
+8        real, open-loop replay  0.50      0.004      0.000          0.999             11          0.001
+9        real, open-loop replay  0.75      0.019      0.000          1.000             12          0.003
+10       real, open-loop replay  1.00      0.129      4.066          1.000             25          0.016
+11       real, open-loop replay  1.25      1.210     24.688          1.001             48          0.587
+12       real, open-loop replay  1.50      6.256     81.412          1.001             65          0.682
+13       real, open-loop replay  2.00     82.430    338.321          1.008            107          0.828
+14       real, open-loop replay  3.00   6324.935  14366.562          1.504           2374          0.994
+15       real, open-loop replay  4.00  22537.231  46918.920          2.730           5577          0.997
+16  ServeGen-fit (c), open-loop  0.50      0.031      0.999          0.999             11          0.006
+17  ServeGen-fit (c), open-loop  0.75      0.175      4.966          0.999             13          0.014
+18  ServeGen-fit (c), open-loop  1.00      0.656     13.451          1.000             17          0.027
+19  ServeGen-fit (c), open-loop  1.25      2.019     31.882          1.001             22          0.046
+20  ServeGen-fit (c), open-loop  1.50      6.805     69.992          1.002             35          0.096
+21  ServeGen-fit (c), open-loop  2.00    163.523    788.508          1.016            206          0.473
+22  ServeGen-fit (c), open-loop  3.00   5777.955  13798.526          1.816           2194          0.980
+23  ServeGen-fit (c), open-loop  4.00  21850.568  46059.950          3.995           5379          0.988
+[19:10:30] wrote F:\Git Projects\AgentGen\experiments\s2\out\tracelab\R.pkl

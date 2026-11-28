@@ -1,0 +1,18 @@
+group,metric,real,sg,note,ok_bool
+Arrivals,"rate(t), 600 s windows (MAPE / corr.)",--,0\% / 1.00,,True
+Arrivals,"IAT CV per window, median (user / aggregate fit)",1.10,0.93 / 0.97,,True
+Lengths,input tokens (median; KS),132092,132204; 0.001,,True
+Lengths,output tokens (median; KS),249,249; 0.001,,True
+Lengths,"Spearman(in, out)",0.13,0.67,,False
+Cache,"token hit ratio, infinite (b / c / d)",0.91,0.70 / 0.70 / 0.86,(a) = 0.00,True
+Cache,"token hit ratio, TTL 5 min",0.89,0.70 / 0.68 / 0.86,,True
+Cache,hit by position in session (max abs. err.),--,0.22 / 0.19 / 0.19,,False
+Cache,hit vs. idle gap (max abs. err.),--,0.35 / 0.27 / 0.10,,False
+Dependency,lag-1 autocorr. of input within session,0.82,0.03 / 0.22 / 0.94,,False
+Dependency,frac. of steps with non-shrinking context,0.93,0.50 / 0.50 / 1.00,,True
+Dependency,median context growth per step (tokens),1397,-8 / -3 / 10073,,False
+Concurrency,"active sessions, mean",11.4,10.9 / 29.0 / 15.0,"(b),(d) target this mean",True
+Concurrency,"active sessions, peak",15,11 / 77 / 41,,False
+Closed loop,P99 queueing delay at 2x slowdown (s),9.9,2180.2,,False
+Closed loop,session stretch at 2x slowdown,1.15,1.28,,False
+Closed loop,requests issued before prev. response (2x),0\%,48\%,,False

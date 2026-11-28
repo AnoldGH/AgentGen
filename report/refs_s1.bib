@@ -1,0 +1,110 @@
+% Section 1 bibliography (owner: Section 1 agent). Keys are prefixed s1- to
+% avoid clashes with other sections' refs files.
+
+@inproceedings{s1-servegen,
+  author    = {Yuxing Xiang and Xue Li and Kun Qian and Yan Zhang and Wenyuan Yu and Ennan Zhai and Xin Jin and Jingren Zhou},
+  title     = {{ServeGen}: Workload Characterization and Generation of Large Language Model Serving in Production},
+  booktitle = {23rd USENIX Symposium on Networked Systems Design and Implementation (NSDI '26)},
+  pages     = {1845--1859},
+  year      = {2026},
+  url       = {https://www.usenix.org/conference/nsdi26/presentation/xiang-servegen}
+}
+
+@inproceedings{s1-burstgpt,
+  author    = {Yuxin Wang and Yuhan Chen and Zeyu Li and Xueze Kang and Yuchu Fang and Yeju Zhou and Yang Zheng and Zhenheng Tang and Xin He and Rui Guo and Xin Wang and Qiang Wang and Amelie Chi Zhou and Xiaowen Chu},
+  title     = {{BurstGPT}: A Real-World Workload Dataset to Optimize {LLM} Serving Systems},
+  booktitle = {Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '25)},
+  year      = {2025},
+  note      = {arXiv:2401.17644}
+}
+
+@inproceedings{s1-splitwise,
+  author    = {Pratyush Patel and Esha Choukse and Chaojie Zhang and Aashaka Shah and {\'I}{\~n}igo Goiri and Saeed Maleki and Ricardo Bianchini},
+  title     = {Splitwise: Efficient Generative {LLM} Inference Using Phase Splitting},
+  booktitle = {51st ACM/IEEE Annual International Symposium on Computer Architecture (ISCA)},
+  year      = {2024}
+}
+
+@inproceedings{s1-dynamollm,
+  author    = {Jovan Stojkovic and Chaojie Zhang and {\'I}{\~n}igo Goiri and Josep Torrellas and Esha Choukse},
+  title     = {{DynamoLLM}: Designing {LLM} Inference Clusters for Performance and Energy Efficiency},
+  booktitle = {IEEE International Symposium on High-Performance Computer Architecture (HPCA)},
+  year      = {2025},
+  note      = {Source of the Azure LLM inference trace 2024}
+}
+
+@inproceedings{s1-mooncake,
+  author    = {Ruoyu Qin and Zheming Li and Weiran He and Jialei Cui and Feng Ren and Mingxing Zhang and Yongwei Wu and Weimin Zheng and Xinran Xu},
+  title     = {Mooncake: Trading More Storage for Less Computation --- A {KVCache}-centric Architecture for Serving {LLM} Chatbot},
+  booktitle = {23rd USENIX Conference on File and Storage Technologies (FAST '25)},
+  year      = {2025}
+}
+
+@misc{s1-bailian,
+  author       = {{Alibaba Bailian / Qwen serving team}},
+  title        = {Qwen {Bailian} Usage Traces (anonymized)},
+  howpublished = {\url{https://github.com/alibaba-edu/qwen-bailian-usagetraces-anon}},
+  year         = {2025},
+  note         = {Accessed Nov.\ 2026}
+}
+
+@misc{s1-weka,
+  author       = {{SemiAnalysis and WEKA}},
+  title        = {{CC} Traces --- {WEKA}, with Subagents (062126, 256k)},
+  howpublished = {\url{https://huggingface.co/datasets/semianalysisai/cc-traces-weka-062126-256k}},
+  year         = {2026},
+  note         = {Claude Code proxy traces; Apache-2.0. Accessed Nov.\ 2026}
+}
+
+@misc{s1-azure-copilot-trace,
+  author       = {{Microsoft Azure}},
+  title        = {{GitHub Copilot} Coding Agent Trace 2026 ({AzurePublicDataset}, release ghcp-coding-agent-2026)},
+  howpublished = {\url{https://github.com/Azure/AzurePublicDataset}},
+  year         = {2026},
+  note         = {Accessed Nov.\ 2026}
+}
+
+@misc{s1-copilot,
+  author        = {Banruo Liu and Haoran Qiu and {\'I}{\~n}igo Goiri and Rodrigo Fonseca and Ricardo Bianchini and Esha Choukse},
+  title         = {Agentic Coding in the Wild: Characterizing {GitHub Copilot} at Production Scale},
+  year          = {2026},
+  eprint        = {2608.00101},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2608.00101}
+}
+
+@misc{s1-ant,
+  author        = {Yihao Zheng and Jingzhe Jiang and Dejiang Zhu and Zhiyuan Tan and Yang Tian and Tao Wang and Minchen Yu},
+  title         = {Semantics, Workflows, and Infrastructure: Understanding Agent Serving at Production Scale},
+  year          = {2026},
+  eprint        = {2609.34432},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2609.34432}
+}
+
+@misc{s1-tracelab,
+  author        = {Kan Zhu and Mathew Jacob and Chenxi Ma and Yi Pan and Stephanie Wang and Arvind Krishnamurthy and Baris Kasikci},
+  title         = {{TraceLab}: Characterizing Coding Agent Workloads for {LLM} Serving},
+  year          = {2026},
+  eprint        = {2606.30560},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2606.30560. Trace: \url{https://github.com/uw-syfi/TraceLab}}
+}
+
+@misc{s1-agentsysbench,
+  author        = {Chaokun Chang and Yukun Zhou and Kaihua Fu and Dakai An and Tianyu Feng and Hanfeng Lu and Sheng Yao and Pu Guo and Yinghao Yu and Yizhou Shan and Bo Li and Binhang Yuan and Wei Wang},
+  title         = {From {LLM} Inference to Agentic Workloads: Characterization and Implications for Serving Systems},
+  year          = {2026},
+  eprint        = {2608.15127},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2608.15127}
+}
+
+@misc{s1-xperf,
+  author        = {Michael Wang and Yikang Yue and Shaobo Li and Yirui Eric Zhou and Chen Wang and Jian Huang},
+  title         = {Benchmarking {LLM} Serving Systems for Agentic {AI} Workloads with {XPerf}},
+  year          = {2026},
+  eprint        = {2608.20370},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2608.20370}
+}

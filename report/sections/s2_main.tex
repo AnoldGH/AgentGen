@@ -1,0 +1,170 @@
+% Section 2: ServeGen is not sufficient for agentic workloads.
+% All numbers come from report/tables/s2_numbers.tex, written by
+%   python -m experiments.s2.make_all run --source tracelab --primary user --clients user,aggregate --cache-days 1
+%   python -m experiments.s2.make_all run --source copilot_azure_sample --primary aggregate --clients aggregate \
+%          --t-range 2026-06-01,2026-06-08 --cache-days 1
+%   python -m experiments.s2.make_all render --sources tracelab,copilot_azure_sample
+% Suffix T = TraceLab, C = Copilot-Azure.  A macro the script has not produced renders as a red TBD.
+% Also produced but not included (space): figs/s2_fit.pdf, figs/s2_structure.pdf.
+\InputIfFileExists{tables/s2_numbers.tex}{}{}
+\providecommand{\sgTBD}{\textcolor{red}{TBD}}
+\providecommand{\sgN}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else\sgTBD\fi}
+\providecommand{\sgfig}[2]{\IfFileExists{figs/#1.pdf}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{0.9\linewidth}{\centering\sgTBD: figure \texttt{\detokenize{#1}}}}}}
+
+\section{ServeGen Is Not Sufficient for Agentic Workloads}
+\label{sec:s2}
+
+ServeGen~\citep{s2-servegen} composes workloads \emph{per client}, and shows that this
+changes provisioning decisions relative to resampling the aggregate (\S6.2; we call
+the latter ServeGen's aggregate baseline). Each client, however, is a stream of
+\emph{independent} requests. Agentic traffic is different: calls form sessions, each
+prompt extends the previous one, and the next call waits for the previous response.
+We fit a \emph{best-case} ServeGen to TraceLab~\citep{s1-tracelab} and
+Copilot-Azure~\citep{s1-azure-copilot-trace}. The fit matches everything ServeGen
+models but misses prefix-cache behaviour, context growth, and closed-loop arrivals
+(Table~\ref{tab:s2:matched}).
+
+\paragraph{ServeGen's model.}
+In the released code (commit \texttt{d70c8b2}), a client is a sequence of 600\,s
+windows. Each window holds a rate, an IAT CV, and a Gamma or Weibull pattern; length
+PMFs are kept per 6\,h. The output has only id, timestamp, and input/output token
+counts. There is no session, content, or parent field, and no fitting code. The
+paper's ``conversation-aware mocking'' (\S6.1) is not in the code. Its \S7 leaves
+function calls ``called prior to model inference'' to future work and does not
+characterize prefix caching.
+
+\paragraph{Best-case fit} (\texttt{experiments/s2/servegen\_fit.py}).
+We reimplement the paper's procedure and generate through upstream
+\texttt{generate\_workload}. Per client and 600\,s window we fit rate, CV, and
+Gamma vs.\ Weibull by KS (paper Fig.~1(d)); per 6\,h window, empirical length PMFs;
+\texttt{rate\_fn} is the real per-window rate. Clients are users for TraceLab
+(``u''). Copilot-Azure has no user ids and gets one aggregate client (``a''), as does a
+second TraceLab fit. Free choices favour ServeGen. We fix an upstream drop of the window-boundary arrival,
+and set shapes from the observed CV, since upstream ignores the stored CV. The fit
+reproduces per-window rate (MAPE \sgN{sgRateMapeT}) and length marginals (KS
+\(\le\)\sgN{sgInKsT}). Window CV is matched on Copilot-Azure and slightly low on
+TraceLab (\sgN{sgCvGenAggT} vs.\ \sgN{sgCvRealT}).%
+\footnote{Upstream draws input and output lengths from one shared uniform, so they are
+comonotone within a client window (pooled Spearman \sgN{sgRhoGenT}/\sgN{sgRhoGenC}
+vs.\ \sgN{sgRhoRealT}/\sgN{sgRhoRealC} real).}
+
+\paragraph{Adding prefix structure} (\texttt{experiments/s2/augment.py}).
+ServeGen emits no content, so we group its requests into pseudo-sessions without
+changing their timestamps or lengths. A request reuses its session's context
+(previous prompt plus response) as a prefix, up to its own length. The groupings are
+\textbf{(a)} one session per request; \textbf{(b)} random sessions with real session
+lengths and real mean concurrency; \textbf{(c)} conversation-aware, our version of
+\S5.2/\S6.1: join the most overdue conversation, with inter-turn times from the real
+trace; and \textbf{(d)} an \emph{oracle upper bound}: join the open session whose
+context is longest but not longer than the request. (d) uses information ServeGen does not have (all in-flight contexts, and the fact
+that prompts grow), so it is not a ServeGen capability.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{Best-case ServeGen fit vs.\ real traces. Arrival and length rows: full
+    trace. Other rows: busiest day (TraceLab \sgN{sgSliceDateT}, Copilot-Azure
+    \sgN{sgSliceDateC} 2026). Hit ratios are same-simulator (logical chains, arrival
+    clock); the deployed-cache hit is in the text. Triples are groupings b/c/d. Marks:
+    \(\surd\) = matched by the fit or a realizable grouping (b, c);
+    \textcolor{orange!80!black}{(\(\surd\))} = matched \emph{only} by the oracle (d);
+    \(\times\) = not matched. Tolerances: rate MAPE \(\le\)10\%; CV within 15\%; KS
+    \(\le\)0.05; hit within 0.05; curve error \(\le\)0.10; autocorrelation/growth within
+    0.10; concurrency within 15\%; P99 within 25\%; stretch within 10\%; early calls
+    \(\le\)1\%.}
+  \label{tab:s2:matched}
+  \IfFileExists{tables/s2_matched.tex}{\input{tables/s2_matched}}{\sgTBD}
+\end{table}
+
+\paragraph{Prefix caching} (Fig.~\ref{fig:s2:cache}).
+\emph{Deployed caches.} We evaluate each trace's busiest day (TraceLab
+\sgN{sgSliceDateT}, Copilot-Azure \sgN{sgSliceDateC}; 24\,h warm-up excluded). The
+providers' caches \emph{reported} token hit ratios of \sgN{sgHitDepT} (TraceLab,
+busiest day; 95.6\% over the full trace, Section~1) and \sgN{sgHitDepC}
+(Copilot-Azure). These are the ground-truth comparators. A ServeGen trace has no
+content, so no deployed cache can be measured for it.
+
+\emph{Same-simulator comparison.} To compare like with like, we run real and
+generated requests through the same validated simulator (\sgN{sgCachesimImpl}; 64-token
+blocks, per-session scope). The traces have no content hashes, so real prompts become
+\emph{logical chains}: a prompt that grows reuses the whole previous prompt, and one
+that shrinks keeps its reported reuse. This rule partly builds in context growth, so
+the simulated real hit (\sgN{sgHitRealT}/\sgN{sgHitRealC}) is close to the fraction of
+non-shrinking steps. We treat it as an idealized bound, not independent evidence.
+Generated requests have no completion times, so TTL age uses the \emph{arrival} clock
+(time since the previous request started) for every workload. On TraceLab
+\sgN{sgSliceDateT} that gives \sgN{sgHitRealTtlT} at 5\,min, against
+\sgN{sgHitRealTtlEndT} with the validated idle clock (time since the previous
+response ended).
+
+\emph{Result.} The realizable groupings reach only
+\sgN{sgHitBT}/\sgN{sgHitCT} (TraceLab) and \sgN{sgHitBC}/\sgN{sgHitCC}
+(Copilot-Azure). That is 25--40 points below both the deployed and the simulated real
+hits. The loss is in a session's steady state: from the 10th call on, real sessions hit
+\sgN{sgPosLateRealT}/\sgN{sgPosLateRealC} versus \sgN{sgPosLateCT}/\sgN{sgPosLateCC}
+under (c). With i.i.d.\ lengths, whether a request ``extends'' a session is a random
+draw. Only the oracle approaches the real level (\sgN{sgHitDT}/\sgN{sgHitDC}), and it
+cannot match level, shape, and timing together. On TraceLab its curves fit, but
+because it groups without regard to time it drops to \sgN{sgHitDTtlT} at a 5\,min
+TTL. On Copilot-Azure it misses the position and gap curves.
+
+\begin{figure}[t]
+  \centering
+  \sgfig{s2_cache}{\linewidth}
+  \caption{Hit ratio on each trace's busiest day. Black: real requests through the
+    simulator (logical chains). Grey dotted: deployed cache, reported. Colours:
+    ServeGen-fit under groupings (a)--(d); (d) is an oracle bound. Columns: vs.\ TTL
+    (arrival clock); by position in session; vs.\ time since the previous request
+    (infinite cache).}
+  \label{fig:s2:cache}
+\end{figure}
+
+\paragraph{Context growth and concurrency.}
+Within real sessions, input length is strongly autocorrelated at lag 1
+(\sgN{sgLagRealT}/\sgN{sgLagRealC}); under (c) it is \sgN{sgLagCT}/\sgN{sgLagCC}. The
+oracle forces growth on every step. That is close for TraceLab (\sgN{sgGrowRealT} of
+steps non-shrinking) but wrong for Copilot-Azure (\sgN{sgGrowRealC}), where compaction
+and context edits are common. Concurrency is a \emph{weak} discriminator: with real
+inter-turn times, (c) reproduces Copilot-Azure's active sessions but overshoots
+TraceLab's.
+
+\paragraph{Closed loop} (\texttt{experiments/s2/closed\_loop.py}).
+An agent issues call \(k{+}1\) only after response \(k\) and its tools. Any
+timestamp-driven trace is instead \emph{open loop}~\citep{s2-openclosed}, and a
+ServeGen trace can only be open loop.
+
+\emph{Setup.} We use a toy server: FIFO workers, with no batching and no KV limit.
+It is sized so each real trace's busiest hour runs at 70\% utilization. At
+1\(\times\) every real call takes its recorded latency, and ServeGen calls draw from
+the same distribution. A load factor scales service times from 0.5 to 4\(\times\). In
+the closed loop, call \(k{+}1\) arrives at \(\text{completion}(k)\) plus the recorded
+idle gap.
+
+\emph{Results} (Fig.~\ref{fig:s2:closed}). At 2\(\times\),
+\sgN{sgViolOpenTwoT}/\sgN{sgViolOpenTwoC} of ServeGen calls are issued \emph{before the
+same session's previous response}; real agents issue 0\%. The closed loop keeps P99
+queueing at \sgN{sgWaitClosedTwoT}/\sgN{sgWaitClosedTwoC}\,s, because agents absorb the
+slowdown as longer sessions; open-loop ServeGen reaches
+\sgN{sgWaitOpenTwoT}/\sgN{sgWaitOpenTwoC}\,s. Replaying the \emph{real} sessions open
+loop misbehaves almost as badly (\sgN{sgWaitRealOpenTwoT}/\sgN{sgWaitRealOpenTwoC}\,s;
+\sgN{sgViolRealOpenTwoT}/\sgN{sgViolRealOpenTwoC} early calls).
+The claim is therefore about the discipline: \emph{any} open-loop trace misrepresents
+queueing under load, including a replay of real sessions, and ServeGen cannot be
+anything else. The absolute delays depend on the toy server; the early-call fraction
+does not.
+
+\begin{figure}[t]
+  \centering
+  \sgfig{s2_closed_loop}{\linewidth}
+  \caption{Toy FIFO server (no batching) under a load-factor sweep. Left: P99
+    queueing delay. Right: fraction of calls issued before the same session's
+    previous response, which is impossible for a real agent.}
+  \label{fig:s2:closed}
+\end{figure}
+
+\paragraph{Caveats.}
+Simulated real hits come from logical chains (see above), and the deployed caches are
+not pure TTL caches. TraceLab covers 52 developers; Copilot-Azure has no user ids and
+is a 10\% session sample. The groupings and the server are our own constructions. The
+missing properties are absent from ServeGen's model, not mis-estimated by it.

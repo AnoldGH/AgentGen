@@ -1,0 +1,497 @@
+# Published agentic-vs-chat numbers used in Section 1.
+# Every entry was checked against the paper's LaTeX source (arXiv) or, for
+# ServeGen, the NSDI'26 PDF text.  Section numbers follow each paper's own
+# \section order.  `file` is relative to the arXiv source tarball.
+# `measure` (optional) names the experiments/s1 metric + source that measures
+# the same quantity on a public trace; tables.py puts the two side by side
+# (report/tables/s1_vs_published.tex).  Comparisons are approximate where the
+# population differs (noted in `caveat`).
+#
+# Known inconsistencies inside the papers (we cite TABLE values):
+#  - Copilot: abstract says 13M sessions / 761M calls / 95T tokens; Table 3
+#    (tab:dataset) says 13.5M / 760.5M / 44.9T prompt + 39.3B completion.
+#    Per-turn medians: Table 4 = 4.5 calls, 227.6K prompt, 1.9K completion;
+#    prose (004-agent-execution.tex:96) = 3 calls, 160.2K, 265.  Abstract's
+#    "90% cached within a turn, 55% at turn boundaries" is not reproduced in
+#    the body (body: median ~98%, plateau 92-94%, -26% at boundaries).
+#    Time split: prose median 80.1% user idle (multi-turn) vs takeaway
+#    "LLM 85.4%, tools 4.7%".  Table 2 "15 (median), 40+ (mean)" calls per
+#    interaction are per-SESSION values.
+#  - Ant: overall median input 70,026 is above both per-trigger medians
+#    (52.0k user / 27.4k agent); widths: 82.10% unit + 16.78% W>1 = 98.88%.
+#  - TraceLab: prefill amplification 3.8x (intro macro) vs 5.3x (Table 12).
+
+papers:
+  s1-copilot:   {short: Copilot,       arxiv: "2608.00101"}
+  s1-ant:       {short: Ant Group,     arxiv: "2609.34432"}
+  s1-tracelab:  {short: TraceLab,      arxiv: "2606.30560"}
+  s1-agentsysbench: {short: AgentSysBench, arxiv: "2608.15127"}
+  s1-xperf:     {short: XPerf,         arxiv: "2608.20370"}
+  s1-servegen:  {short: ServeGen,      venue: "NSDI'26"}
+
+targets:
+# ---------------------------------------------------------------- 1.1 lengths
+- id: copilot_in_p50
+  axis: lengths
+  workload: agentic
+  cite: s1-copilot
+  metric: Prompt tokens per LLM call, median
+  value: 68000
+  value_tex: "68K"
+  location: "§5.1 LLM Call Basics, Fig. tokens-cdfs; 005-llm.tex:29"
+  quote: "prompt tokens have a median of 68K tokens per call"
+  measure: {metric: in_p50, source: copilot_azure}
+  caveat: "Azure release may cover a different window/population than the paper"
+- id: copilot_out_p50
+  axis: lengths
+  workload: agentic
+  cite: s1-copilot
+  metric: Output tokens per LLM call, median
+  value: 247
+  value_tex: "247"
+  location: "§5.1; 005-llm.tex:28"
+  quote: "the median is only 247 tokens, and 88% of calls produce fewer than 1,000 tokens"
+  measure: {metric: out_p50, source: copilot_azure}
+- id: copilot_ratio
+  axis: lengths
+  workload: agentic
+  cite: s1-copilot
+  metric: Input:output ratio, median
+  value: 275
+  value_tex: "$>$275:1"
+  location: "§5.1; 005-llm.tex:31"
+  quote: "with a median input-to-output ratio exceeding 275:1"
+  measure: {metric: ratio_p50, source: copilot_azure}
+- id: ant_in_out_p50
+  axis: lengths
+  workload: agentic
+  cite: s1-ant
+  metric: Input / output tokens per request, median
+  value: [70026, 188]
+  value_tex: "70,026 / 188"
+  location: "§3 Workload Overview; main.tex:481 (P90 229k / 1.23k in Fig. 3 caption, main.tex:425)"
+  quote: "Median input and output lengths are 70,026 and 188 tokens"
+- id: tracelab_step_median
+  axis: lengths
+  workload: agentic
+  cite: s1-tracelab
+  metric: Median LLM step (prefix / append / output tokens)
+  value: [119000, 875, 214]
+  value_tex: "119K / 875 / 214"
+  location: "§1 (macros in _command.tex:29-31); per-model P50s in Table 8 tab:token_length_distribution"
+  quote: "median LLM generation workload is about 119K prefix tokens ..., 875 append tokens"
+  measure: {metric: in_p50, source: tracelab}
+- id: tracelab_out_p50_claude
+  axis: lengths
+  workload: agentic
+  cite: s1-tracelab
+  metric: Output tokens per step, P50 (Claude / Codex)
+  value: [252, 184]
+  value_tex: "252 / 184"
+  location: "§5, Table 8 tab:token_length_distribution"
+  quote: "Claude & 690 & 132 & 252 & 1,671 & 6,571"
+- id: chat_prompt_p50_cited
+  axis: lengths
+  workload: chat
+  cite: s1-copilot
+  metric: Prompt tokens per call, median (text-only / multimodal API, as cited by Copilot from DynamoLLM / ModServe)
+  value: [750, 1050]
+  value_tex: "750 / 1,050"
+  location: "§5.1 'Difference Compared to Chat'; 005-llm.tex:58"
+  quote: "significantly higher than the 750 and 1,050 prompt tokens reported for text-only and multimodal"
+  measure: {metric: in_p50, source: azure_conv}
+  caveat: "Copilot attributes 750 to DynamoLLM (Azure 2024 traces); we check against Azure conv 2024"
+- id: chat_completion_p50_cited
+  axis: lengths
+  workload: chat
+  cite: s1-copilot
+  metric: Completion tokens per call, median (text / multimodal, as cited by Copilot)
+  value: [105, 80]
+  value_tex: "105 / 80"
+  location: "§5.1; 005-llm.tex:59"
+  quote: "compared to median completions of only 105 tokens for text workloads and 80 tokens for multimodal"
+  measure: {metric: out_p50, source: azure_conv}
+- id: servegen_length_model
+  axis: lengths
+  workload: chat
+  cite: s1-servegen
+  metric: Length model for language workloads
+  value: null
+  value_tex: "input Pareto+log-normal; output exponential; weak in/out correlation"
+  location: "§3.2, Finding 3"
+  quote: "the output with Exponential distributions. Correlation between input and output lengths is weak"
+# ---------------------------------------------------------------- 1.2 sessions
+- id: copilot_calls_per_session
+  axis: sessions
+  workload: agentic
+  cite: s1-copilot
+  metric: LLM calls per session, median / P90 / mean
+  value: [15, 100.5, 40.6]
+  value_tex: "15 / 100.5 / 40.6"
+  location: "§4.2 Session-Level Overview, Table 4 tab:session-overview; 004-agent-execution.tex:70"
+  quote: "LLM calls & 15 & 42.8 & 100.5 & 40.6 & 2.7x"
+  measure: {metric: req_per_sess_p50, source: copilot_azure}
+- id: copilot_calls_per_turn
+  axis: sessions
+  workload: agentic
+  cite: s1-copilot
+  metric: LLM calls per user turn, median / mean (Table 4; prose says median 3)
+  value: [4.5, 6.6]
+  value_tex: "4.5 / 6.6"
+  location: "§4.2, Table 4; 004-agent-execution.tex:76"
+  quote: "LLM calls & 4.5 & 7.9 & 15.9 & 6.6 & 1.8x"
+- id: copilot_turns_per_session
+  axis: sessions
+  workload: agentic
+  cite: s1-copilot
+  metric: User turns per session, median / mean
+  value: [3, 6.1]
+  value_tex: "3 / 6.1"
+  location: "§4.2, Table 4; 004-agent-execution.tex:69"
+  quote: "User turns & 3 & 7 & 15 & 6.1 & 2.0x"
+- id: copilot_agent_initiated
+  axis: sessions
+  workload: agentic
+  cite: s1-copilot
+  metric: Share of LLM calls initiated by the agent (not the user)
+  value: 0.87
+  value_tex: "87\\%"
+  location: "§4.3 Execution Structure; 004-agent-execution.tex:180"
+  quote: "approximately 87% agent-initiated versus 13% user-initiated calls"
+- id: tracelab_calls_per_request
+  axis: sessions
+  workload: agentic
+  cite: s1-tracelab
+  metric: LLM calls / tool calls per user request, mean
+  value: [8.8, 10.8]
+  value_tex: "8.8 / 10.8"
+  location: "§1 (macros _command.tex:25-26); Table 2 tab:session_internal_counts"
+  quote: "the agent will, on average, carry out 8.8 LLM calls and invoke tools 10.8 times"
+  measure: {metric: req_per_turn_mean, source: tracelab}
+- id: ant_req_per_session
+  axis: sessions
+  workload: agentic
+  cite: s1-ant
+  metric: Requests per session, median / P95 / P99
+  value: [2, 76, 250]
+  value_tex: "2 / 76 / 250"
+  location: "§4, Fig. 5(a); main.tex:556"
+  quote: "requests per session have a median of two, with P95/P99 reaching 76/250"
+  caveat: "Ant's sessions are short-median but extremely heavy-tailed"
+- id: chat_calls_per_interaction
+  axis: sessions
+  workload: chat
+  cite: s1-copilot
+  metric: LLM calls per interaction, chat column of Table 2
+  value: 1
+  value_tex: "1"
+  location: "§2.1, Table 2 tab:chat-vs-agent; 002-background.tex:26"
+  quote: "Calls per interaction & 1 & 15 (median), 40+ (mean)"
+- id: servegen_turns
+  axis: sessions
+  workload: chat
+  cite: s1-servegen
+  metric: Turns per multi-turn conversation, mean (DeepSeek-R1); multi-turn share of requests
+  value: [3.5, 0.096]
+  value_tex: "3.5; $\\approx$10\\% of requests multi-turn"
+  location: "§5.2, Fig. 15(a)"
+  quote: "188,986 multi-turn requests out of 1,964,415 total requests ... averaging 3.5"
+  measure: {metric: req_per_sess_mean, source: servegen_conv}
+# ---------------------------------------------------------------- 1.3 growth
+- id: tracelab_growth
+  axis: growth
+  workload: agentic
+  cite: s1-tracelab
+  metric: Steps whose context grows (Claude / Codex); mean positive growth
+  value: [0.996, 0.9656, 1719, 1838]
+  value_tex: "99.6\\% / 96.6\\%; +1.7K tok/step"
+  location: "§3, Table 3 tab:context_growth_and_compaction"
+  quote: "Positive (growth) % & 99.60% & 96.56%"
+  measure: {metric: grow_frac, source: tracelab}
+- id: copilot_compaction
+  axis: growth
+  workload: agentic
+  cite: s1-copilot
+  metric: Sessions with >=1 compaction; their share of tokens
+  value: [0.078, 0.442]
+  value_tex: "7.8\\% of sessions, 44.2\\% of tokens"
+  location: "§6 Context Compaction, Table 6 tab:compaction_share"
+  quote: "Percentage & 7.8% & 44.2% & 37.1% & 38.9%"
+- id: tracelab_compaction
+  axis: growth
+  workload: agentic
+  cite: s1-tracelab
+  metric: Sessions with >=1 compaction
+  value: 0.097
+  value_tex: "9.7\\%"
+  location: "§4.2; src/04_SessionContext.tex:15"
+  quote: "9.7% of sessions undergo at least one"
+# ---------------------------------------------------------------- 1.4 cache
+- id: tracelab_hit
+  axis: cache
+  workload: agentic
+  cite: s1-tracelab
+  metric: Token-weighted prefix-cache hit rate (all / user-initiated / tool-result)
+  value: [0.957, 0.844, 0.975]
+  value_tex: "95.7\\% / 84.4\\% / 97.5\\%"
+  location: "§7.1, Table 11 tab:prefix_cache_hit_rate"
+  quote: "Prefix cache-hit rate & 95.8% & 95.7% & 95.7%"
+  measure: {metric: hit_reported, source: tracelab}
+  caveat: "both = deployed provider cache (sum prefix_tokens / sum input); our simulated infinite-cache upper bound is hit_inf"
+- id: tracelab_ttl_1m
+  axis: cache
+  workload: agentic
+  cite: s1-tracelab
+  metric: Achievable hit rate with 1-min TTL
+  value: 0.854
+  value_tex: "85.4\\%"
+  location: "§7.4; src/07_PrefixCache.tex:36"
+  quote: "lifts the achievable hit rate from 85.4% to 98.6%"
+  measure: {metric: hit_ttl_60, source: tracelab}
+- id: tracelab_ttl_1h
+  axis: cache
+  workload: agentic
+  cite: s1-tracelab
+  metric: Achievable hit rate with 1-h TTL
+  value: 0.986
+  value_tex: "98.6\\%"
+  location: "§7.4; src/07_PrefixCache.tex:36"
+  quote: "lifts the achievable hit rate from 85.4% to 98.6%"
+  measure: {metric: hit_ttl_3600, source: tracelab}
+- id: ant_cached_input
+  axis: cache
+  workload: agentic
+  cite: s1-ant
+  metric: Cached-input fraction per request, median
+  value: 0.981
+  value_tex: "98.1\\%"
+  location: "§3; main.tex:487"
+  quote: "The median cached-input fraction is 98.1%"
+- id: copilot_hit_by_position
+  axis: cache
+  workload: agentic
+  cite: s1-copilot
+  metric: Hit rate by call position in turn (#1 / #2 / #3+)
+  value: [0.45, 0.86, 0.93]
+  value_tex: "$\\sim$45\\% / 86\\% / 92--94\\%"
+  location: "§5.2 KV Cache, Fig. cache-by-step; 005-llm.tex:125-127"
+  quote: "Call #1: ~45% ... Call #2: jumps to ~86% ... plateaus at ~92--94%"
+- id: copilot_hit_vs_idle
+  axis: cache
+  workload: agentic
+  cite: s1-copilot
+  metric: Median hit rate vs. inter-turn idle (<2 min / 2-10 min / >10 min)
+  value: [0.95, 0.70, 0.05]
+  value_tex: "$\\geq$95\\% / $\\sim$70\\% / $\\sim$0--5\\%"
+  location: "§5.3, Fig. turn-idle-cache; 005-llm.tex:159-161"
+  quote: "Beyond 10 minutes ... medians near 0-5%"
+- id: agentsysbench_ttl_eviction
+  axis: cache
+  workload: agentic
+  cite: s1-agentsysbench
+  metric: 5-min TTL - sessions with an eviction; eviction share of cost
+  value: [0.594, 0.315]
+  value_tex: "59.4\\% of sessions; 31.5\\% of cost"
+  location: "§7.2 Control-Plane Tax; 7_production_trace.tex:199-211"
+  quote: "account for 31.5% of aggregate monetary cost"
+- id: chat_cache_sensitivity
+  axis: cache
+  workload: chat
+  cite: s1-copilot
+  metric: Cache sensitivity, chat column of Table 2 (qualitative)
+  value: null
+  value_tex: "``Low (independent)''"
+  location: "§2.1, Table 2; 002-background.tex:32"
+  quote: "Cache sensitivity & Low (independent) & High (prefix-sharing within loop)"
+- id: servegen_no_cache
+  axis: cache
+  workload: chat
+  cite: s1-servegen
+  metric: Prefix caching characterized?
+  value: null
+  value_tex: "not characterized (out of scope)"
+  location: "§7 Limitations"
+  quote: "characterizing prefix caching requires access to the content of requests"
+# ---------------------------------------------------------------- 1.5 gaps
+- id: copilot_tool_latency
+  axis: gaps
+  workload: agentic
+  cite: s1-copilot
+  metric: Tool execution time, median / P90 / P99
+  value: [0.166, 4.4, 79]
+  value_tex: "166\\,ms / 4.4\\,s / 79\\,s"
+  location: "§7.1; 007-tools.tex:30"
+  quote: "median execution time is only 166 ms ... P90 of 4.4 s and a P99 of 79 s"
+- id: copilot_kv_idle
+  axis: gaps
+  workload: agentic
+  cite: s1-copilot
+  metric: KV-cache idle P50, intra-turn vs cross-turn
+  value: [1.2, 172]
+  value_tex: "1.2\\,s vs.\\ 172\\,s (P95 37\\,s vs.\\ 4,500\\,s)"
+  location: "§9.1, Table 8 tab:idle; 009-idleness.tex:36"
+  quote: "KV cache & 1.2s & 37s & 172s (2.9 min) & 4,500s"
+  measure: {metric: gap_tool_p50, source: copilot_azure}
+  caveat: "ours = end-to-start idle before tool-result calls, all turns; paper = KV idle within turn"
+- id: tracelab_human_wait
+  axis: gaps
+  workload: agentic
+  cite: s1-tracelab
+  metric: Human-input wait, P50 / P90
+  value: [84, 1236]
+  value_tex: "1.4\\,min / 20.6\\,min"
+  location: "§4.4, Table 7 tab:timing_distribution"
+  quote: "positive human-input waits have median 1.4m and p90 20.6m"
+  measure: {metric: gap_human_p50, source: tracelab}
+- id: tracelab_tool_llm_latency
+  axis: gaps
+  workload: agentic
+  cite: s1-tracelab
+  metric: Per-step LLM / tool latency, P50
+  value: [5.7, 0.3]
+  value_tex: "5.7\\,s / 0.3\\,s"
+  location: "§4.4, Table 7"
+  quote: "LLM 5.7 s / 22.2 s; tool 0.3 s / 13.6 s"
+- id: tracelab_human_share
+  axis: gaps
+  workload: agentic
+  cite: s1-tracelab
+  metric: Share of session wall-clock spent waiting on the human
+  value: 0.923
+  value_tex: "92.3\\%"
+  location: "§4.4, Table 7"
+  quote: "Human thinking & 7.6h & 0.0s & 4.1h & 190.0h & 92.3%"
+- id: ant_gaps
+  axis: gaps
+  workload: agentic
+  cite: s1-ant
+  metric: Request start-to-start, median (auto tool loop / user message)
+  value: [8.29, 16.95]
+  value_tex: "8.3\\,s / 17.0\\,s"
+  location: "§2.2, Fig. 3(b) caption; main.tex:425"
+  quote: "User message P50/P90: 16.95 / 309; Auto tool loop P50/P90: 8.29 / 51.45"
+- id: agentsysbench_exec_fraction
+  axis: gaps
+  workload: agentic
+  cite: s1-agentsysbench
+  metric: Fraction of session lifetime spent executing, median
+  value: 0.20
+  value_tex: "20\\%"
+  location: "§7.1; 7_production_trace.tex:46"
+  quote: "The median session executes for only 20% of its lifetime"
+- id: servegen_itt
+  axis: gaps
+  workload: chat
+  cite: s1-servegen
+  metric: Inter-turn time in multi-turn conversations
+  value: 100
+  value_tex: "$\\sim$100\\,s, long tail"
+  location: "§5.2, Fig. 15(b)"
+  quote: "ITTs concentrate around 100 seconds, with an extremely long tail"
+  measure: {metric: gap_human_p50, source: servegen_conv}
+# ---------------------------------------------------------------- 1.6 burstiness
+- id: copilot_diurnal
+  axis: burstiness
+  workload: agentic
+  cite: s1-copilot
+  metric: Diurnal peak over baseline
+  value: 4.5
+  value_tex: "4--5$\\times$"
+  location: "§4.1, Fig. volume-trends; 004-agent-execution.tex:16"
+  quote: "reaching approximately 4-5x the baseline level"
+- id: ant_diurnal
+  axis: burstiness
+  workload: agentic
+  cite: s1-ant
+  metric: Night arrivals relative to daytime
+  value: 0.176
+  value_tex: "17.6\\%"
+  location: "§3, Fig. 2(d); main.tex:471"
+  quote: "request arrivals fall to 17.6% of their daytime level"
+- id: servegen_cv_language
+  axis: burstiness
+  workload: chat
+  cite: s1-servegen
+  metric: Short-term inter-arrival CV (language models)
+  value: null
+  value_tex: "CV $>1$ (Gamma/Weibull)"
+  location: "§3.1, Fig. 1"
+  quote: "The short-term arrival of LLM requests is often bursty (CV > 1)"
+- id: servegen_cv_reasoning
+  axis: burstiness
+  workload: chat
+  cite: s1-servegen
+  metric: Inter-arrival CV (reasoning model)
+  value: null
+  value_tex: "CV $\\approx 1$ or below"
+  location: "§5.2, Fig. 14"
+  quote: "the CV of request arrivals remains mostly close to or even less than 1"
+# ---------------------------------------------------------------- 1.7 cost
+- id: tracelab_cost
+  axis: cost
+  workload: agentic
+  cite: s1-tracelab
+  metric: Cost share - cache-read prefix / append / output
+  value: [0.595, 0.292, 0.112]
+  value_tex: "59.5\\% / 29.2\\% / 11.2\\%"
+  location: "§4.3, Table 5 tab:cost_distribution"
+  quote: "makes them 59.5% of total cost, versus 29.2% for append tokens ... only 11.2% for output tokens"
+  caveat: "provider list prices (TraceLab Table 6), not our PRICE assumption"
+- id: tracelab_token_totals
+  axis: cost
+  workload: agentic
+  cite: s1-tracelab
+  metric: Total input (prefix + append) vs output tokens
+  value: [54.90e9, 52.56e9, 2.34e9, 186.9e6]
+  value_tex: "54.9B (52.6B prefix + 2.3B append) vs.\\ 0.19B out"
+  location: "§2, Table 1 tab:trace_facts"
+  quote: "Total input tokens & 28.47 B & 26.43 B & 54.90 B"
+- id: ant_decode_share
+  axis: cost
+  workload: agentic
+  cite: s1-ant
+  metric: Decode share of engine time for the heaviest sessions
+  value: 0.761
+  value_tex: "76.1\\%"
+  location: "§6.1, Fig. 15(b); main.tex:1087"
+  quote: "the decode phase accounts for 76.1% of their duration"
+# ---------------------------------------------------------------- 1.8 skew
+- id: ant_top5_sessions
+  axis: skew
+  workload: agentic
+  cite: s1-ant
+  metric: Share of requests from top 5% / 10% of sessions
+  value: [0.561, 0.679]
+  value_tex: "56.1\\% / 67.9\\%"
+  location: "§4, Fig. 5(b); main.tex:558-559"
+  quote: "the top 5% and top 10% of sessions contribute 56.1% and 67.9%"
+  measure: {metric: sess_top5_req_share, source: tracelab}
+  caveat: "different platform; TraceLab is a check of the shape, not the value"
+- id: ant_residency_concentration
+  axis: skew
+  workload: agentic
+  cite: s1-ant
+  metric: 14.3% of sessions hold context residency / new prefill / decode
+  value: [0.985, 0.923, 0.860]
+  value_tex: "98.5\\% / 92.3\\% / 86.0\\%"
+  location: "§6.1, Fig. 15(a); main.tex:1058-1060"
+  quote: "comprise 14.3% of all sessions but account for 98.5% of context residency"
+- id: ant_width
+  axis: skew
+  workload: agentic
+  cite: s1-ant
+  metric: Sessions with request-graph width > 1; their share of requests
+  value: [0.1678, 0.6819]
+  value_tex: "16.78\\% of sessions, 68.19\\% of requests"
+  location: "§5.1, Fig. 9(d,e); main.tex:736"
+  quote: "Sessions with width W>1 account for 16.78% of sessions but carry 68.19% of requests"
+  caveat: "unit width in 82.10% (main.tex:725); the two do not sum to 100%"
+- id: servegen_client_skew
+  axis: skew
+  workload: chat
+  cite: s1-servegen
+  metric: Top clients' share of requests (M-small)
+  value: 0.90
+  value_tex: "top 29 of 2,412 clients = 90\\%"
+  location: "§3.3, Fig. 5"
+  quote: "out of 2,412 clients, the top 29 clients ... are responsible for 90% of the requests"

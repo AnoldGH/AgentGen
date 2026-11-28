@@ -1,0 +1,25 @@
+\begin{table*}[t]\centering\small
+\caption{Generator ladder: error against held-out users (lower is better; mean over 2 user splits $\times$ 2 seeds). $W_1$: Wasserstein-1 on $\log_{10}(1+x)$. $\Delta$hit TTL: mean absolute error of the token-weighted hit ratio over TTL $\in\{1,5,10,60\}$\,min; $\Delta$hit LRU: same for a global session-LRU of 0.5M/2M tokens. hit--gap / hit--pos: MAE of the median hit ratio per idle-gap bucket and of the hit ratio by step position (TTL 5\,min). DTW: banded DTW on mean-normalized active sessions per hour. $\Delta$top5\%s / top10\%u: error in the request share of the top 5\% sessions / top 10\% clients. Bold: best generator per column. Script: \texttt{experiments/s3/make\_all.py}.}
+\label{tab:s3-ladder}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Generator & $W_1$ in & $W_1$ out & $W_1$ gap & $\Delta$hit TTL & $\Delta$hit LRU & hit--gap & hit--pos & DTW act. & $\Delta$top5\%s & $\Delta$top10\%u \\
+\midrule
+\textit{R-train (noise floor)} & 0.061 & 0.019 & 0.041 & 0.009 & 0.003 & 0.003 & 0.004 & 0.212 & 0.078 & 0.269 \\
+\midrule
+G0 ServeGen-fit & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} & \textcolor{red}{TBD} \\
+G1 Naive & \textbf{0.054} & \textbf{0.018} & \textbf{0.038} & \textbf{0.008} & \textbf{0.002} & 0.004 & \textbf{0.005} & 0.230 & 0.072 & 0.162 \\
+G2 +skeleton & 0.126 & 0.019 & 0.042 & 0.014 & 0.010 & 0.007 & 0.067 & 0.228 & 0.126 & 0.221 \\
+G3 +archetypes & 0.163 & 0.019 & 0.041 & 0.014 & 0.013 & 0.006 & 0.060 & \textbf{0.215} & 0.081 & 0.162 \\
+G4 +client skew & 0.172 & 0.025 & 0.052 & 0.015 & 0.008 & 0.007 & 0.062 & 0.279 & 0.082 & 0.162 \\
+G5 +idle gaps, compaction & 0.107 & 0.024 & 0.053 & 0.018 & 0.010 & 0.005 & 0.009 & 0.269 & \textbf{0.066} & 0.177 \\
+\midrule
+\multicolumn{11}{l}{\textit{Leave-one-out ablations of G5}} \\
+G5 $-$ archetypes & 0.075 & 0.019 & 0.043 & 0.011 & 0.006 & 0.004 & 0.010 & 0.274 & 0.112 & \textbf{0.157} \\
+G5 $-$ client skew/rate(t) & 0.069 & 0.020 & 0.041 & 0.009 & 0.005 & \textbf{0.003} & 0.007 & 0.227 & 0.086 & 0.160 \\
+G5 $-$ tool/human gap split & 0.111 & 0.025 & 0.049 & 0.017 & 0.011 & 0.007 & 0.074 & 0.285 & 0.072 & 0.171 \\
+G5 $-$ compaction & 0.183 & 0.024 & 0.053 & 0.018 & 0.009 & 0.007 & 0.016 & 0.270 & 0.080 & 0.167 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

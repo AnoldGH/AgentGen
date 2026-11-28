@@ -1,0 +1,45 @@
+# Published statistics used ONLY as held-out validation targets for Section 3.
+# None of these enter any fit. Each value lists paper, section/figure, and the
+# summary key from scoring.summarize it is compared with.
+# Caveat: Copilot and Ant are different agents and populations than TraceLab, so
+# agreement with them is directional evidence, not a fit criterion.
+targets:
+  - key: hit_by_pos_1
+    value: 0.45
+    src: "Copilot 2608.00101 Sec. 5 (005-llm.tex), Fig. cache-by-step: call #1 ~45%"
+  - key: hit_by_pos_2
+    value: 0.86
+    src: "Copilot Sec. 5: call #2 ~86%"
+  - key: hit_by_pos_3plus
+    value: 0.93
+    src: "Copilot Sec. 5: calls #3-#10 plateau 92-94% (midpoint)"
+  - key: hit_ttl1
+    value: 0.854
+    src: "TraceLab 2606.30560 Sec. 7 (07_PrefixCache.tex): idealized rule, 1 min eviction"
+  - key: hit_ttl5
+    value: 0.94
+    src: "TraceLab Sec. 7: ~94% at 5 min"
+  - key: hit_ttl60
+    value: 0.986
+    src: "TraceLab Sec. 7: 98.6% at 1 h"
+  - key: top5_sess
+    value: 0.561
+    src: "Ant 2609.34432 Obs. 2: top 5% sessions by request count = 56.1% of requests"
+  - key: gap_intra_p50
+    value: 1.2
+    src: "Copilot Sec. 9 Table idle (KV cache, intra-turn P50, s, incl. zero gaps)"
+  - key: gap_intra_p95
+    value: 37
+    src: "Copilot Sec. 9 Table idle (KV cache, intra-turn P95, s)"
+  - key: gap_cross_p50
+    value: 172
+    src: "Copilot Sec. 9 Table idle (KV cache, cross-turn P50, s)"
+  - key: gap_cross_p95
+    value: 4500
+    src: "Copilot Sec. 9 Table idle (KV cache, cross-turn P95, s)"
+  - key: compact_sess_share
+    value: 0.078
+    src: "Copilot Sec. 6 (006-compaction.tex): 7.8% of sessions compact"
+  - key: compact_tok_share
+    value: 0.442
+    src: "Copilot Sec. 6 Table: compacting sessions carry 44.2% of tokens (all tokens; we use input tokens)"

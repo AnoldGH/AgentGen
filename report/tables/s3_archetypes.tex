@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small
+\caption{Archetypes clustered from per-user features (k-means, $k=2$ by silhouette $=0.32$; bootstrap ARI $=0.84$), with per-user medians next to the nearest Copilot type (absolute / population-relative matching). Copilot values from its user-type table~\citep{s3-copilot}.}
+\label{tab:s3-archetypes}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrll|rrrrr}
+\toprule
+ & \multicolumn{5}{c}{Ours (per-user medians)} & \multicolumn{2}{c|}{Nearest type} & \multicolumn{5}{c}{Copilot (abs.\ match)} \\
+Cl. & \%users & sess. & turns & tools/turn & tok/turn & abs. & rel. & \% & sess. & turns & tools/turn & tok/turn \\
+\midrule
+A0 & 73.1 & 86 & 727 & 6.3 & 614K & Coders & Terminal & 30.4 & 5 & 50 & 6.2 & 417K \\
+A1 & 26.9 & 8 & 32 & 6.4 & 336K & Terminal & Chat-only & 11.0 & 2 & 7 & 4.0 & 213K \\
+\bottomrule
+\end{tabular}}
+\end{table}

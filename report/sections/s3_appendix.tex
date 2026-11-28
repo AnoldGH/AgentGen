@@ -1,0 +1,8 @@
+% Section 3 appendix (owner: Section 3 agent); \input after the bibliography by main.tex.
+\section{Copilot-Azure session archetypes (Section~\ref{sec:s3})}
+\label{sec:s3-app}
+
+The Copilot-Azure release is the product the Copilot paper studies, but it carries no user ids, so the paper's per-user archetype shares cannot be recomputed. Table~\ref{tab:s3-copilot} compares the paper's user types with two \emph{session}-level labelings of a 10\% session sample: the paper's type descriptions turned into rules, and forced $k{=}5$ $k$-means clusters mapped to the nearest type.
+Session and user shares are not expected to agree: users with many sessions (the paper's Coders, median 5 sessions) weigh more, and so do many short single-question sessions. The release timestamps are call \emph{end} times; the loader converts them to starts ($t-\text{duration}$), and the clustering uses only counts.
+
+\IfFileExists{tables/s3_copilot.tex}{\input{tables/s3_copilot}}{}

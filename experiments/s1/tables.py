@@ -1,0 +1,231 @@
+"""LaTeX outputs for Section 1.
+
+* ``report/tables/s1_measured.tex``  -- summary table (rows = sources grouped
+  by pair / role, columns = one headline metric per axis).
+* ``report/tables/s1_numbers.tex``   -- one macro per measured value so the
+  prose can say ``\\Sone{in_p50}{tracelab}``; undefined values render as a red
+  TBD (the macro is defined in sections/s1_main.tex).
+* ``report/tables/s1_vs_published.tex`` -- our measurement next to every
+  published target in published_targets.yaml that names a ``measure`` key.
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import yaml
+
+from .common import ORDER, SOURCES, TAB_DIR, Results
+
+HERE = Path(__file__).resolve().parent
+
+
+def f_tok(v):
+    if v is None or math.isnan(v):
+        return "--"
+    if v >= 1e6:
+        return f"{v/1e6:.1f}M"
+    if v >= 1e4:
+        return f"{v/1e3:.0f}K"
+    if v >= 1e3:
+        return f"{v/1e3:.1f}K"
+    return f"{v:.0f}"
+
+
+def f_pct(v):
+    return "--" if v is None or math.isnan(v) else f"{100*v:.0f}\\%"
+
+
+def f_pct1(v):
+    return "--" if v is None or math.isnan(v) else f"{100*v:.1f}\\%"
+
+
+def f_num(v, nd=1):
+    if v is None or math.isnan(v):
+        return "--"
+    if 0 < abs(v) < 1:
+        return f"{v:.2g}"
+    if abs(v) >= 100:
+        return f"{v:.0f}"
+    return f"{v:.{nd}f}"
+
+
+def f_r(v):
+    return "--" if v is None or math.isnan(v) else f"{v:.2f}"
+
+
+def f_sec(v):
+    if v is None or math.isnan(v):
+        return "--"
+    if v < 1:
+        return f"{v:.2f}\\,s"
+    if v < 120:
+        return f"{v:.0f}\\,s" if v >= 10 else f"{v:.1f}\\,s"
+    if v < 7200:
+        return f"{v/60:.0f}\\,min"
+    return f"{v/3600:.1f}\\,h"
+
+
+def f_ratio(v):
+    return "--" if v is None or math.isnan(v) else f"{v:.0f}:1" if v >= 10 else f"{v:.1f}:1"
+
+
+# (header, metric key(s) -- first present wins, formatter)
+COLUMNS = [
+    ("In p50", ["in_p50"], f_tok),
+    ("Out p50", ["out_p50"], f_tok),
+    ("In:Out", ["ratio_agg"], f_ratio),
+    ("Calls/sess", ["req_per_sess_p50"], f_num),
+    ("Calls/turn", ["req_per_turn_p50"], f_num),
+    ("Append/ctx", ["grow_rel_p50"], f_pct1),
+    ("Lag-1 $r$", ["lag1_r_within"], f_r),
+    ("Hit$_\infty$", ["hit_inf"], f_pct),
+    ("Hit$_{dep}$", ["hit_reported"], f_pct),
+    ("Gap p50", ["gap_p50"], f_sec),
+    ("Gap$<$10s", ["gap_lt10s_frac"], f_pct),
+    ("IDC$_{1s}$", ["idc_1s"], lambda v: f_num(v, 1)),
+    ("CV$_{600s}$", ["win600_cv_p50"], f_r),
+    ("Top5\% sess", ["sess_top5_req_share"], f_pct),
+]
+FORMAT = {"in_p50": f_tok, "in_p90": f_tok, "in_mean": f_tok, "out_p50": f_tok, "out_p90": f_tok,
+          "out_mean": f_tok, "grow_delta_p50": f_tok, "grow_delta_pos_p50": f_tok,
+          "n_requests": f_tok, "n_sessions": f_tok}
+
+
+def fmt_auto(metric, v):
+    if metric in FORMAT:
+        return FORMAT[metric](v)
+    if metric.startswith(("grow_rel", "copilot_neg_gap", "rep_hit", "inf_hit")):
+        return f_pct1(v)
+    if metric.startswith(("hit_", "tok_share", "cost_share", "frac", "grow_frac", "shrink", "new_share")) \
+            or "share" in metric or metric.endswith("_frac"):
+        return f_pct1(v)
+    if metric.startswith("gap_") and ("p50" in metric or "p90" in metric):
+        return f_sec(v)
+    if metric.startswith("ratio"):
+        return f_ratio(v)
+    if metric.startswith("lag1") or "gini" in metric:
+        return f_r(v)
+    return f_num(v)
+
+
+def _pick(res: Results, keys, src):
+    for k in keys:
+        v = res.get(k, src)
+        if not (isinstance(v, float) and math.isnan(v)):
+            return v
+    return math.nan
+
+
+# Published values for the same columns (medians unless noted), folded into the
+# measured table as "pub." rows.  Provenance: experiments/s1/published_targets.yaml.
+PUB_ROWS = {
+    "Agentic coding (sessions)": [
+        ("Copilot paper", "s1-copilot", {"In p50": "68K", "Out p50": "247", "In:Out": r"$>$275:1$^m$",
+                                          "Calls/sess": "15", "Calls/turn": "4.5"}),
+        ("TraceLab paper", "s1-tracelab", {"In p50": r"119K$^p$", "Out p50": "214", r"Hit$_{dep}$": r"95.7\%"}),
+        ("Ant Group", "s1-ant", {"In p50": "70K", "Out p50": "188", "Calls/sess": "2",
+                                 r"Top5\% sess": r"56\%"}),
+    ],
+    "Chat": [
+        ("chat API (cited in Copilot paper)", "s1-copilot", {"In p50": "750", "Out p50": "105"}),
+        ("ServeGen paper", "s1-servegen", {"Gap p50": r"$\sim$100\,s", r"CV$_{600s}$": r"$>$1"}),
+    ],
+}
+
+
+def measured_table(res: Results, present: list[str]) -> str:
+    groups = [("Same provider: Bailian (chat vs.\ coding assistant)", ["bailian_chat", "bailian_coder"]),
+              ("Same cluster: Mooncake (no sessions)", ["mooncake_conv", "mooncake_tool"]),
+              ("Agentic coding (sessions)", ["tracelab", "weka", "copilot_azure"]),
+              ("Chat", ["azure_conv", "burstgpt", "servegen_conv"]),
+              ("Code completion", ["azure_code"])]
+    ncol = len(COLUMNS) + 1
+    L = [r"% Auto-generated by experiments/s1/tables.py -- do not edit.",
+         r"\begin{table}[!t]\centering\scriptsize\setlength{\tabcolsep}{3pt}",
+         r"\caption{Measured statistics (\texttt{experiments/s1}); \emph{pub.} rows quote the paper for the same column ($^m$ median per-call ratio, $^p$ prefix tokens; provenance in \texttt{published\_targets.yaml}). "
+         r"A/C/CA/CC = agentic / chat / coding assistant / code completion. Calls per session and per user turn are medians; Append/ctx = median relative growth of consecutive in-session inputs; "
+         r"Lag-1 $r$ = within-session correlation of consecutive log inputs; Hit$_\infty$ = simulated infinite-cache hit; Hit$_{dep}$ = deployed-cache hit; "
+         r"Gap = gap before a non-first call (end-to-start; start-to-start for Bailian/ServeGen-conv); IDC$_{1s}$ = variance/mean of 1-s counts; CV$_{600s}$ = median per-window inter-arrival CV. "
+         r"Copilot-Azure: 10\% session sample, except IDC, CV, Top5\% (full trace). -- = not measurable.}",
+         r"\label{tab:s1-measured}",
+         r"\resizebox{\textwidth}{!}{%",
+         r"\begin{tabular}{ll" + "r" * len(COLUMNS) + "}", r"\toprule",
+         "Source & & " + " & ".join(h for h, _, _ in COLUMNS) + r" \\", r"\midrule"]
+    first = True
+    for title, keys in groups:
+        ks = [k for k in keys if k in present]
+        if not ks:
+            continue
+        if not first:
+            L.append(r"\midrule")
+        first = False
+        L.append(rf"\multicolumn{{{ncol + 1}}}{{l}}{{\emph{{{title}}}}} \\")
+        for k in ks:
+            role = {"agentic": "A", "chat": "C", "assist": "CA", "code": "CC"}[SOURCES[k].role]
+            cells = [fn(_pick(res, keys_, k)) for _, keys_, fn in COLUMNS]
+            L.append(f"\\quad {SOURCES[k].label} & {role} & " + " & ".join(cells) + r" \\")
+        for lab, cite, vals in PUB_ROWS.get(title, []):
+            cells = [vals.get(h, "") for h, _, _ in COLUMNS]
+            L.append(f"\\quad \\emph{{{lab}}}~\\citep{{{cite}}} & pub. & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
+    return "\n".join(L) + "\n"
+
+
+def numbers_tex(res: Results) -> str:
+    L = ["% Auto-generated by experiments/s1/tables.py: \\Sone{metric}{source}"]
+    for m, d in sorted(res.vals.items()):
+        for s, v in sorted(d.items()):
+            if isinstance(v, float) and math.isnan(v):
+                continue
+            L.append(f"\\expandafter\\def\\csname s1@{m}@{s}\\endcsname{{{fmt_auto(m, v)}}}")
+    return "\n".join(L) + "\n"
+
+
+def tex_escape(s: str) -> str:
+    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#")):
+        s = s.replace(a, b)
+    return s
+
+
+def vs_published(res: Results) -> str | None:
+    p = HERE / "published_targets.yaml"
+    if not p.exists():
+        return None
+    tg = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    rows = []
+    for t in tg.get("targets", []):
+        m = t.get("measure")
+        if not m:
+            continue
+        ours = res.get(m["metric"], m["source"])
+        if isinstance(ours, float) and math.isnan(ours):
+            continue
+        rows.append((t, m, ours))
+    if not rows:
+        return None
+    L = [r"% Auto-generated by experiments/s1/tables.py",
+         r"\begin{table}[t]\centering\small",
+         r"\caption{Sanity check: our measurement vs.\ the value published for the same trace.}",
+         r"\label{tab:s1-vs-published}", r"\begin{tabular}{llrr}", r"\toprule",
+         r"Quantity & Ref. & Published & Ours \\", r"\midrule"]
+    for t, m, ours in rows:
+        L.append(f"{tex_escape(t['metric'])} & \\citet{{{t['cite']}}} & {t['value_tex']} & {fmt_auto(m['metric'], ours)} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    return "\n".join(L) + "\n"
+
+
+def add_derived(res: Results):
+    for src, c in list(res.vals.get("cost_share_cached", {}).items()):
+        u = res.get("cost_share_uncached", src)
+        res.put("cost_share_prefill", src, c + u)
+
+
+def write_all(res: Results, present: list[str]):
+    add_derived(res)
+    TAB_DIR.mkdir(parents=True, exist_ok=True)
+    (TAB_DIR / "s1_measured.tex").write_text(measured_table(res, present), encoding="utf-8")
+    (TAB_DIR / "s1_numbers.tex").write_text(numbers_tex(res), encoding="utf-8")
+    vp = vs_published(res)
+    if vp:
+        (TAB_DIR / "s1_vs_published.tex").write_text(vp, encoding="utf-8")

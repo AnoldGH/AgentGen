@@ -1,0 +1,73 @@
+\section{Preliminary Results}
+\label{sec:results}
+
+We tested the premises of \S\ref{sec:design} offline on public traces, per dimension of $\Phi$.
+
+\paragraph{Data and tools.}
+We converted public traces into one per-request format (timestamps, lengths, session and parent IDs).
+Agentic coding: TraceLab~\cite{zhu2026tracelabcharacterizingcodingagent} (665K calls, 52 developers), Copilot-Azure~\cite{s1-azure-copilot-trace} (9.1M calls, one week of GitHub Copilot's agent), Weka CC~\cite{weka2026traces} (68K calls; the only trace with subagent links).
+Chat: Bailian~\cite{s1-bailian}, BurstGPT~\cite{wang2025burstgptrealworldworkloaddataset}, ServeGen's conversation log~\cite{s1-servegen}.
+The traces hold no text but a hash per 64-token prompt block, so we replay each through a simulated prefix cache and count the prompt tokens it serves; untuned, it reproduces TraceLab's reported hit ratio (95.6\% vs.\ 95.7\%) and TTL sweep.
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{$\Phi$ on agentic and chat traces (medians), and on ServeGen fitted to TraceLab's busiest day (\S\ref{sec:r2}; real that day: CV 1.10, hit 0.98). \emph{n/r}: not recorded. Growth: tokens added to the prompt between consecutive calls, as a share of the prompt. Corr.: correlation of consecutive prompt lengths in a session (1 = each prompt nearly equals the previous). Hit: share of prompt tokens an unbounded prefix cache serves. Gap: idle time before a non-first call.}
+\label{tab:phi}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+$\Phi$ dimension & Statistic & TraceLab & Copilot-Az. & Weka CC & Bailian chat & BurstGPT & ServeGen fit \\
+\midrule
+Input/output length & prompt tokens per call & 132K & 57K & 89K & 1.0K & 244 & 132K (matched) \\
+Context growth & growth per call; corr. & 0.6\%; 0.91 & 1.5\%; 0.89 & 1.1\%; 0.24 & 36\%; 0.49 & 27\%; 0.42 & --; 0.28 \\
+Prefix reuse & cache hit (unbounded) & 98\% & 92\% & 95\% & 57\% & -- & 69\% \\
+Tool-wait time & gap; share of gaps $<$10\,s & 1.4\,s; 71\% & 0.9\,s; 82\% & 2.0\,s; 85\% & 111\,s; 1\% & 2\,min; 4\% & none (no dependency) \\
+Session duration & median (90th pct.) & 4.6\,min (5.6\,h) & 14\,min (4.1\,h) & 1.8\,h (28\,h) & 1 call & 14\,min (5.7\,h) & no sessions \\
+Subagent fanout & sessions that spawn; children & n/r & n/r & 44\%; 4 & none & none & none \\
+Concurrency & sessions with $>$1 call in flight & n/r & n/r & 37\% & none & none & timestamp-driven \\
+Burstiness & inter-arrival CV (600\,s windows) & 1.14 & 1.00 & n/r & 1.01 & 1.06 & 0.97 (matched) \\
+Workload type & user archetypes & \multicolumn{3}{c}{5 types in the Copilot paper~\cite{s1-copilot}} & \multicolumn{2}{c}{--} & clients = API keys \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+%--------------------------------------------------------------------
+\subsection{Agentic vs.\ Chat Workloads along $\Phi$}
+\label{sec:r1}
+
+Table~\ref{tab:phi} compares the two workloads per dimension of $\Phi$. Six differ in kind.
+\begin{denseitemize}
+  \item \textbf{Length and context growth.} An agentic call carries 57--132K prompt tokens, returns a few hundred, and adds only 0.6--1.5\% new tokens per call (a tool result appended to the full history) vs.\ 27--36\% for a chat turn (a new user message): serving cost is prefill, and consecutive prompts are near-copies.
+  \item \textbf{Prefix reuse.} 92--98\% of agentic prompt tokens are cacheable vs.\ 57\% for chat (providers' real caches report 96\% and 86\%), but hits collapse when a session pauses: between 2--5 and 5--10\,min of idle, the reported hit ratio falls from 97\% to 53\% (TraceLab) and 71\% to 25\% (Copilot-Azure).
+  \item \textbf{Tool-wait time.} 71--85\% of agentic gaps are under 10\,s (waiting for a tool); gaps between human turns ($\approx$2--3\,min) resemble chat think time. Since idle time drives evictions, gaps and hit ratio are coupled.
+  \item \textbf{Fanout and concurrency.} In Weka CC, 44\% of sessions spawn subagents (median 4, 90th pct.\ 22), 72\% of those run several at once, and 43\% of all calls are subagent calls; 37\% of sessions have more than one call in flight at some point (16\% of all calls). A chat session has one call in flight by construction.
+\end{denseitemize}
+Three dimensions do \emph{not} separate the workloads: per-window burstiness (CV 1.0--1.1 for both), median session duration (14\,min for both Copilot-Azure and BurstGPT's multi-turn sessions; agentic sessions only have a heavier tail), and client skew (top-5\% session share 30--61\% vs.\ 19--34\%).
+These are the aggregate statistics a request-level generator is fitted to; the differences live inside sessions.
+
+%--------------------------------------------------------------------
+\subsection{ServeGen Is Not Adequate}
+\label{sec:r2}
+
+ServeGen~\cite{s1-servegen}, the state-of-the-art generator, models each client as 10-minute windows with a request rate, a Gamma or Weibull inter-arrival distribution, and length distributions, and emits independent (timestamp, prompt length, output length) requests: no sessions, dependencies, or content.
+We fitted it as well as we could to TraceLab's busiest day and a 10\% sample of Copilot-Azure and, since its output has no prefix information, grouped its requests into pseudo-sessions whose prompts extend each other, the ``conversation-aware'' variant its paper describes.
+The last column of Table~\ref{tab:phi} gives the result per dimension.
+\begin{denseitemize}
+  \item \textbf{It matches what it fits:} rate per window (0\% error), length distributions (KS distance 0.001), window CV, and even finer burstiness (index of dispersion of 1-s counts 0.98 vs.\ 1.05 on TraceLab, 1.40 vs.\ 1.41 on Copilot-Azure). \textbf{It misses context growth and prefix reuse:} correlation of consecutive prompts 0.28 vs.\ 1.00 real (0.01 vs.\ 0.98 on Copilot-Azure), hit ratio 0.69 vs.\ 0.98 (0.60 vs.\ 0.85), and the hit ratio's rise over a session's first calls off by up to 0.33.
+  \item \textbf{It gets burstiness right by the wrong mechanism.} Agentic bursts partly come from fanout inside a session, whose calls share a prefix and wait on the same parent; ServeGen's bursts are independent requests from independent clients. So fanout is not a knob, and a burst carries the wrong cache locality.
+  \item \textbf{Tool-wait time and concurrency are timestamp-driven.} A real agent cannot send call $k{+}1$ before call $k$ returns, so in-flight requests stay bounded when the server slows. On a simulated FIFO server at $2\times$ load, 47\% (TraceLab) and 71\% (Copilot-Azure) of ServeGen's calls would be sent before the previous reply, and P99 queueing is 20--40$\times$ that of the closed-loop real trace (789/1657\,s vs.\ 38/43\,s). Open-loop replay of the \emph{real} sessions fails almost as badly, so our scheduler's output must be replayed closed-loop.
+\end{denseitemize}
+
+%--------------------------------------------------------------------
+\subsection{What Brings Generated Workloads Closer?}
+\label{sec:r3}
+
+We built a ladder of generators, fitted each to 70\% of TraceLab's developers, and measured the distance of its output from the other 30\% on four statistics: prompt-length distribution, hit ratio by position in a session, the time series of active sessions, and the request share of the top 5\% of sessions (3 splits $\times$ 2 seeds; 0 = identical; the \emph{floor} is the distance between two disjoint sets of real users).
+Rungs: the ServeGen fit of \S\ref{sec:r2}; replay of recorded training sessions with Poisson starts (the baseline of \S4); and synthesized sessions from a parametric model, adding cumulatively archetypes (user clusters after the Copilot paper's user types; workload type), heavy-tailed per-client rates (concurrency, burstiness), and a split of gaps into tool waits and human pauses plus compaction (tool-wait time, prefix reuse).
+\begin{denseenum}
+  \item \textbf{Recorded sessions beat synthesized ones.} Replay reaches the floor on every per-session statistic; synthesizing doubles the prompt-length error (0.13 vs.\ 0.06) and overstates skew (0.20 vs.\ 0.03). This supports composing recorded DAGs (\S\ref{sec:design}).
+  \item \textbf{Poisson session starts miss concurrency} (0.53 vs.\ floor 0.28); heavy-tailed per-client rates bring it to 0.38. Concurrency in $\Phi$ is controlled by how sessions are distributed over clients, not by when they start.
+  \item \textbf{Separating tool waits from human pauses} halves the hit-by-position error (0.04 to 0.02, the floor), confirming the coupling of tool-wait time and prefix reuse.
+  \item \textbf{Archetypes (workload type) do not help yet.} Removing them improves three of four statistics: on 52 developers the clusters only separate heavy from light users, and forced five-way clusters of Copilot-Azure sessions match 2 of the 5 published types. Our compaction model also fires too often (17\% of sessions vs.\ 7\%).
+\end{denseenum}
+\textbf{Next:} a scheduler composing recorded session DAGs per client, selected by fanout and tool-wait profile, with closed-loop output for AIPerf, then vLLM replay to test whether the KV-retention decision differs.
