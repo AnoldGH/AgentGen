@@ -21,3 +21,4 @@ experiments/*/out/**/*.mooncake.jsonl
 *.blg
 *.synctex.gz
 .pytest_cache/
+experiments/sessions/out/_anchors/
