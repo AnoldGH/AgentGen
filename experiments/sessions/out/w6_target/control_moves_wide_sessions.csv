@@ -1,0 +1,17 @@
+feature,duration x0.5,duration x2,duration dist x0.5,duration dist x2,calls x2,calls gmean x2,tool wait x2,compaction share x2,provider mix flipped,calls>50 share x2,combined
+turns,0.077/0.077 corr,0.072/0.067 corr,0.071/0.075 corr,0.063/0.056 corr,0.135/0.122 corr,0.150/0.147 corr,0.014/0.005 noise,0.107/0.098 corr,0.092/0.085 corr,0.197/0.181 corr,0.122/0.120 corr
+calls,0.162/0.164 corr,0.107/0.106 corr,0.150/0.162 corr,0.127/0.133 corr,0.236/0.231 target,0.275/0.275 target,0.021/0.008 noise,0.146/0.136 corr,0.097/0.100 corr,0.331/0.309 target,0.167/0.164 corr
+duration_s,0.333/0.333 target,0.227/0.215 target,0.292/0.305 target,0.269/0.275 target,0.377/0.350 corr,0.401/0.398 corr,0.037/0.011 noise,0.228/0.202 corr,0.174/0.158 corr,0.497/0.472 corr,0.273/0.258 target
+new_tokens_med,0.044/0.033 corr,0.036/0.033 corr,0.031/0.023 corr,0.027/0.020 corr,0.073/0.071 corr,0.067/0.061 corr,0.019/0.005 noise,0.029/0.021 corr,0.041/0.033 corr,0.084/0.082 corr,0.033/0.028 corr
+first_prompt,0.023/0.018 noise,0.023/0.013 noise,0.024/0.016 noise,0.025/0.021 noise,0.027/0.018 noise,0.022/0.017 noise,0.017/0.004 noise,0.026/0.016 noise,0.041/0.040 corr,0.035/0.026 corr,0.018/0.009 noise
+out_tokens_med,0.095/0.098 corr,0.032/0.038 noise,0.045/0.057 corr,0.088/0.091 corr,0.062/0.055 corr,0.072/0.071 corr,0.017/0.006 noise,0.030/0.024 noise,0.082/0.083 corr,0.069/0.065 corr,0.052/0.051 corr
+tool_wait_med_s,0.040/0.032 noise,0.040/0.027 noise,0.037/0.037 noise,0.047/0.037 noise,0.050/0.047 noise,0.062/0.049 corr,0.105/0.110 target,0.031/0.024 noise,0.177/0.198 corr,0.051/0.052 noise,0.093/0.098 target
+human_pause_med_s,0.065/0.070 noise,0.103/0.059 corr,0.083/0.052 noise,0.058/0.018 noise,0.080/0.052 noise,0.084/0.055 noise,0.063/0.019 noise,0.097/0.058 corr,0.057/0.043 noise,0.104/0.077 corr,0.079/0.042 noise
+tool_share_agent,0.004/0.004 corr,0.004/0.003 corr,0.004/0.005 corr,0.004/0.003 corr,0.006/0.005 corr,0.007/0.005 corr,0.002/0.001 noise,0.005/0.003 corr,0.003/0.003 noise,0.008/0.007 corr,0.003/0.002 noise
+tool_share_exec,0.040/0.036 corr,0.014/0.017 corr,0.067/0.062 corr,0.025/0.031 corr,0.029/0.034 corr,0.036/0.038 corr,0.010/0.009 noise,0.017/0.017 corr,0.148/0.145 corr,0.031/0.035 corr,0.067/0.070 corr
+tool_share_edit,0.019/0.015 corr,0.014/0.013 corr,0.017/0.016 corr,0.010/0.010 corr,0.023/0.021 corr,0.019/0.018 corr,0.005/0.002 noise,0.015/0.010 corr,0.008/0.006 corr,0.032/0.029 corr,0.013/0.009 corr
+tool_share_read,0.046/0.043 corr,0.019/0.026 corr,0.061/0.059 corr,0.029/0.033 corr,0.044/0.046 corr,0.047/0.046 corr,0.009/0.005 noise,0.025/0.026 corr,0.122/0.123 corr,0.052/0.054 corr,0.068/0.070 corr
+tool_share_other,0.017/0.011 corr,0.005/0.004 noise,0.027/0.024 corr,0.008/0.010 corr,0.008/0.008 corr,0.010/0.011 corr,0.003/0.004 noise,0.005/0.003 noise,0.017/0.015 corr,0.008/0.010 corr,0.010/0.008 corr
+compactions,0.019/0.016 corr,0.015/0.014 corr,0.024/0.023 corr,0.012/0.013 noise,0.046/0.040 corr,0.065/0.065 corr,0.007/0.002 noise,0.067/0.062 target,0.040/0.037 corr,0.078/0.067 corr,0.062/0.064 target
+cacheable_share,0.068/0.069 corr,0.028/0.030 corr,0.042/0.050 corr,0.058/0.060 corr,0.055/0.054 corr,0.072/0.072 corr,0.008/0.003 noise,0.020/0.020 corr,0.030/0.030 corr,0.064/0.060 corr,0.036/0.033 corr
+provider,0.041/0.039 corr,0.020/0.025 noise,0.049/0.048 corr,0.029/0.034 corr,0.034/0.039 corr,0.041/0.045 corr,0.013/0.016 noise,0.039/0.043 corr,0.324/0.319 target,0.043/0.048 corr,0.155/0.159 target
