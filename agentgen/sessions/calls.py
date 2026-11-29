@@ -26,11 +26,15 @@ new tokens    new = (median + 1) * r - 1. ``design="pooled"``: r from a pooled r
 output        out = (median + 1) * r - 1, r by "last call of its turn" or not; same two designs.
 gaps          tool wait by category of the tool x level of the session's median wait; human pause
               by level of the session's median pause; each its own residual table, renormalized
-              to the requested medians. The tails above the medians are tempered by one exponent
-              theta so that the session lasts ``duration_s`` (latency rescaled as a fallback).
+              to the requested medians. So that the session lasts ``duration_s`` the tail of the
+              human pauses above their median is tempered by an exponent theta; then latency is
+              rescaled, then the tail of the tool waits.
 latency       by provider x output-length bucket (no feature constrains it).
 context       prompt_0 = first_prompt; prompt grows by ``new``; rare non-compaction rewrites
-              (provider-specific; they are 1.2% of calls but 16% of the cache misses).
+              (rate by provider x session length; 1.2% of TraceLab calls but 16% of its cache
+              misses; 25% of Copilot-Azure calls and 47% of its misses). (ratio, kept share)
+              pairs are resampled jointly given the session's cacheable_share; a rewrite's new tokens = prompt - kept prefix, often 0,
+              and count toward the session median like any other call.
 compaction    a hazard in context utilization u = prompt / W_ref (W_ref: 200K anthropic, 272K
               openai), estimated like a life table: h(u) = compactions triggered in the bin /
               runs at risk in the bin, per provider and per "already used an extended window".
@@ -71,15 +75,20 @@ MIN_STRATUM = 200                           # thinner strata fall back to their 
 NEW_EPS, OUT_EPS, GAP_EPS, LAT_EPS = 1.0, 1.0, 0.01, 1e-3
 STEP_EDGES = [4, 6, 10]                     # position in turn: 2-3, 4-5, 6-9, 10+
 TURN_EDGES = [2, 5]                         # turn number (0-based): 1, 2-4, 5+
-MED_EDGES = [500, 1000, 2000, 5000]         # session median of new tokens: the residual tail narrows as it grows
+OUT_MED_EDGES = [100, 200, 400, 1000]       # session median of output tokens
+CS_EDGES = [0.8, 0.9, 0.95]                 # cacheable_share of the session, for the kept share of a rewrite
+CALLS_EDGES = [20, 100]                     # calls per session, for the rewrite rate
+MED_EDGES = [500, 1000, 2000, 5000, 10000, 20000]         # session median of new tokens: the residual tail narrows as it grows
+MED_NAMES = ("<500", "500-1000", "1000-2000", "2000-5000", "5000-10000", "10000-20000", ">20000")
 NEW_PER_MED = 3 + 6 * 4                     # strata per median level: 3 turn numbers + 6 categories x 4 positions
 TW_EDGES =[0.05, 0.2, 1.0, 5.0]            # session median tool wait (s)
 HP_EDGES = [60.0, 300.0]                    # session median human pause (s)
 OUT_EDGES = [50, 150, 400, 1000, 3000]      # output tokens, for latency
 T_EDGES = [3, 5, 10, 30]                    # turns: 2, 3-4, 5-9, 10-29, 30+
-THETA_SOFT, THETA_HARD = (0.5, 2.0), (0.0, 4.0)
+THETA_HARD = (0.0, 4.0)
 REJECT_TRIES = 20
 THETA_UP = 1.5                              # largest tail exponent used to reach a requested compaction count
+#   (scaling the window instead of raising the tail was tried: in-sample prompt W1 0.056 against 0.034)
 LAT_SCALE = (0.1, 10.0)
 LEVELS = np.unique(np.concatenate([np.linspace(0.0, 1.0, 201),
                                    [0.001, 0.002, 0.003, 0.997, 0.998, 0.999, 0.9995, 0.9999]]))
@@ -165,23 +174,25 @@ def _ar_uniform(n: int, phi_ar: float, rng) -> np.ndarray:
     return ndtr(lfilter([1.0], [1.0, -phi_ar], e))
 
 
-def _order_stat_scale(vals: np.ndarray, target: float, eps: float, n_total: int | None = None) -> np.ndarray:
+def _order_stat_scale(vals: np.ndarray, target: float, eps: float, n_total: int | None = None,
+                      below: int = 0) -> np.ndarray:
     """Rescale ``vals + eps`` so that the median of the session equals ``target``.
 
-    ``n_total`` > len(vals) means that n_total - len(vals) further values (rewrites, compactions)
-    will sit above the median; the order statistics that will then be the median are used.
+    ``n_total`` > len(vals) means that n_total - len(vals) further values (compactions) belong to
+    the session, ``below`` of them under the median and the others above it; the order statistics
+    of ``vals`` that will then be the session median are used.
     """
     m = len(vals)
     if m == 0 or target != target:
         return vals
     n_total = m if n_total is None else n_total
     s = np.sort(vals)
-    lo, hi = min((n_total - 1) // 2, m - 1), min(n_total // 2, m - 1)
+    lo, hi = int(np.clip((n_total - 1) // 2 - below, 0, m - 1)), int(np.clip(n_total // 2 - below, 0, m - 1))
     stat = 0.5 * (s[lo] + s[hi])
     return np.maximum((vals + eps) * ((target + eps) / (stat + eps)) - eps, 0.0)
 
 
-def _round_keep_median(vals: np.ndarray, target: float, n_total: int | None = None) -> np.ndarray:
+def _round_keep_median(vals: np.ndarray, target: float, n_total: int | None = None, below: int = 0) -> np.ndarray:
     """Round to integers; the order statistics that define the median are set so that it stays ``target``."""
     out = np.rint(vals)
     m = len(vals)
@@ -189,7 +200,7 @@ def _round_keep_median(vals: np.ndarray, target: float, n_total: int | None = No
         return out
     n_total = m if n_total is None else n_total
     o = np.argsort(vals, kind="stable")
-    lo, hi = min((n_total - 1) // 2, m - 1), min(n_total // 2, m - 1)
+    lo, hi = int(np.clip((n_total - 1) // 2 - below, 0, m - 1)), int(np.clip(n_total // 2 - below, 0, m - 1))
     if lo == hi:
         out[o[lo]] = np.rint(target)
     else:
@@ -377,7 +388,8 @@ class CallModel:
         P0 = int(round(max(P0, 0.0)))
 
         # ---- output tokens
-        r = self._resid("out", last.astype(int), rng, donors, sub=last.astype(int))
+        r = self._resid("out", int(_bucket(out_med, OUT_MED_EDGES)) * 2 + last.astype(int), rng, donors,
+                        sub=last.astype(int))
         out = _order_stat_scale((out_med + OUT_EPS) * np.exp(r) - OUT_EPS, out_med, OUT_EPS)
         out = _round_keep_median(np.maximum(out, 0.0), out_med).astype(np.int64)
 
@@ -385,74 +397,76 @@ class CallModel:
         n_c = _num(x_s, "compactions")
         free = compaction == "hazard" or n_c != n_c
         n_c = None if free else max(0, int(round(n_c)))
-        p_shr = np.where(ts, P["p_shrink"][prov][0], P["p_shrink"][prov][1])
+        cb = int(_bucket(C, CALLS_EDGES))
+        p_shr = np.where(ts, P["p_shrink"][prov][cb][0], P["p_shrink"][prov][cb][1])
         shr_pos = np.flatnonzero(nonfirst & (rng.random(C) < p_shr))
-        if n_c is not None and len(shr_pos) + n_c > (C - 1) // 2:      # keep the median controllable
-            shr_pos = shr_pos[: max(0, (C - 1) // 2 - n_c)]
         ns_ = len(shr_pos)
-        shr_ratio = np.clip(_draw(self.tabs["shrink_ratio"], np.full(ns_, prov), rng.random(ns_)), 0.51, 0.9999)
-        shr_keep = np.clip(_draw(self.tabs["shrink_keep"], np.full(ns_, prov), rng.random(ns_)), 0.0, 1.0)
+        cs = _num(x_s, "cacheable_share")
+        pairs = P["shr_pairs"][prov][int(_bucket(cs, CS_EDGES)) if cs == cs else len(CS_EDGES) + 1]
+        j = rng.integers(0, len(pairs), ns_)
+        shr_ratio, shr_keep = np.clip(pairs[j, 0], 0.51, 0.9999), np.clip(pairs[j, 1], 0.0, 1.0)
 
-        # ---- appended tokens
+        # ---- new tokens. Appends: median x residual. Rewrites and compactions: prompt - kept prefix,
+        # which follows from the path. All of them count in the session median, so the appends are
+        # scaled to the order statistic that is the median once the others are placed.
         strata_new = _new_strata(ts, turn_idx, prev_cat, step, new_med if new_med == new_med else 0.0, prov)[1:]
         sub_new = np.where(ts, -1, prev_cat)[1:]
         app_idx = np.setdiff1d(np.arange(1, C), shr_pos)
-        n_events = ns_ + (n_c or 0)
-        n_tot = (C - 1) if n_events * 2 < (C - 1) else None           # events sit above the median
+
+        # compactions that will bring fewer new tokens than the median (kept prefix near the whole
+        # prompt) shift the order statistic too; they are counted before the path is drawn, from the
+        # typical trigger, so that the increments the hazard sees are already on their final scale
+        below_c = 0
+        if n_c:
+            u_ = rng.random((2, n_c))
+            est = (1.0 - np.clip(_draw(self.tabs["comp_keep"], np.full(n_c, prov), u_[0]), 0, 1)) *                 np.clip(_draw(self.tabs["comp_ratio"], np.full(n_c, prov), u_[1]), 0, 0.49) * P["trigger_med"][prov]
+            below_c = int((est < new_med).sum())
+
+        def fit_median(inc, idx, below):
+            if len(idx) and (C - 1 - len(idx)) * 2 < (C - 1):
+                sc = _order_stat_scale(inc[idx], new_med, NEW_EPS, C - 1, below)
+                inc[idx] = _round_keep_median(sc, new_med, C - 1, below)
+            return inc
 
         def draw_inc() -> np.ndarray:
             inc = np.zeros(C)
             if C > 1:
                 r = self._resid("new", strata_new, rng, donors, sub=sub_new)
                 inc[1:] = np.maximum((new_med + NEW_EPS) * np.exp(r) - NEW_EPS, 0.0)
-                if len(app_idx):   # with e events above it, the median is an order statistic of the appends
-                    sc = _order_stat_scale(inc[app_idx], new_med, NEW_EPS, n_tot)
-                    inc[app_idx] = _round_keep_median(sc, new_med, n_tot)
+                inc[shr_pos] = 0.0
+                below = below_c
+                if ns_ and len(app_idx):   # first pass without compaction: how many rewrites fall under the median
+                    inc[app_idx] = np.rint(_order_stat_scale(inc[app_idx], new_med, NEW_EPS))
+                    p_ = _replay(P0, inc, shr_pos, shr_ratio)[shr_pos]
+                    below += int((p_ - np.floor(shr_keep * p_) < new_med).sum())
+                inc = fit_median(inc, app_idx, below)
                 inc[1:] = np.rint(inc[1:])
             return inc
 
         # ---- context path with compaction
-        inc, inn, comp_idx, comp_ratio, c_scale = self._context(P0, draw_inc, app_idx, n_tot, shr_pos, shr_ratio,
+        inc, inn, comp_idx, comp_ratio, c_scale = self._context(P0, draw_inc, app_idx, new_med, shr_pos, shr_ratio,
                                                                 prov, n_c, rng, info)
-        if len(comp_idx):
-            # the compaction calls are now known: put the median back on the remaining appends and
-            # replay the path with the same events (positions and ratios fixed)
-            is_app_call = np.arange(C) > 0
-            is_app_call[shr_pos] = False
-            is_app_call[comp_idx] = False
-            m_app = int(is_app_call.sum())
-            if m_app > 0 and (C - 1 - m_app) * 2 < (C - 1):
-                sc = _order_stat_scale(inc[is_app_call], new_med, NEW_EPS, C - 1)
-                inc[is_app_call] = _round_keep_median(sc, new_med, C - 1)
-            keep_s = ~np.isin(shr_pos, comp_idx)
-            pos = np.concatenate([shr_pos[keep_s], comp_idx])
-            rat = np.concatenate([shr_ratio[keep_s], comp_ratio])
-            o = np.argsort(pos, kind="stable")
-            inn = _replay(P0, inc, pos[o], rat[o])
-        comp = phi.compaction_flags(inn, np.arange(C) == 0)
-        comp_idx = np.flatnonzero(comp)
-        if n_c is not None and len(comp_idx) != n_c:
-            info["compaction_miss"] = len(comp_idx) - n_c
+        keep_s = ~np.isin(shr_pos, comp_idx)
+        ev_pos = np.concatenate([shr_pos[keep_s], comp_idx])
+        ev_rat = np.concatenate([shr_ratio[keep_s], comp_ratio])
+        ev_keep = np.concatenate([shr_keep[keep_s], np.clip(_draw(self.tabs["comp_keep"], np.full(len(comp_idx), prov),
+                                                                  rng.random(len(comp_idx))), 0, 1)])
+        o = np.argsort(ev_pos, kind="stable")
+        ev_pos, ev_rat, ev_keep = ev_pos[o], ev_rat[o], ev_keep[o]
+        rest = np.setdiff1d(np.arange(1, C), ev_pos)
         new = inc.copy()
-        new[0] = inn[0]
-        if ns_:
-            ok = ~comp[shr_pos]
-            sp = shr_pos[ok]
-            new[sp] = inn[sp] - np.floor(shr_keep[ok] * inn[sp])
-        if len(comp_idx):
-            keep = np.clip(_draw(self.tabs["comp_keep"], np.full(len(comp_idx), prov), rng.random(len(comp_idx))), 0, 1)
-            new[comp_idx] = inn[comp_idx] - np.floor(keep * inn[comp_idx])
-        ev = np.zeros(C, bool)
-        ev[shr_pos] = True
-        ev[comp_idx] = True
-        if C > 1 and ev.any() and abs(np.median(new[1:]) - new_med) > TOLERANCE["new_tokens_med"]:
-            # an event appended fewer tokens than the median (a rewrite that kept nearly everything):
-            # raise it to the first value above the median, so the appends define the median again
-            app = ~ev
-            app[0] = False
-            low = ev & (new <= new_med)
-            if app.any() and low.any() and (new[app] > new_med).any():
-                new[low] = np.minimum(new[app][new[app] > new_med].min(), inn[low])
+        for _ in range(6):
+            # the events are placed: put the median back on the appends and replay the same events
+            new = inc.copy()
+            new[0] = inn[0]
+            new[ev_pos] = inn[ev_pos] - np.floor(ev_keep * inn[ev_pos])
+            if C < 2 or not len(ev_pos) or abs(np.median(new[1:]) - new_med) <= TOLERANCE["new_tokens_med"]:
+                break
+            inc = fit_median(inc, rest, int((new[ev_pos] < new_med).sum()))
+            inn = _replay(P0, inc, ev_pos, ev_rat)
+        comp = phi.compaction_flags(inn, np.arange(C) == 0)
+        if n_c is not None and int(comp.sum()) != n_c:
+            info["compaction_miss"] = int(comp.sum()) - n_c
 
         # ---- gaps and latency
         gap = np.zeros(C)
@@ -598,7 +612,7 @@ class CallModel:
         return {"v": rng.random(m + 1), "w": rng.random(m + 1),
                 "ratio": np.clip(_draw(self.tabs["comp_ratio"], np.full(m + 1, prov), rng.random(m + 1)), 0.0, 0.499)}
 
-    def _context(self, P0, draw_inc, app_idx, n_tot, shr_pos, shr_ratio, prov, n_c, rng, info):
+    def _context(self, P0, draw_inc, app_idx, new_med, shr_pos, shr_ratio, prov, n_c, rng, info):
         """Increments and prompt path. ``n_c`` None: the hazard runs free. Otherwise the path is
         drawn CONDITIONALLY on n_c compactions: (1) rejection, i.e. fresh increments and fresh
         triggers until the hazard yields exactly n_c (the exact conditional law of the model);
@@ -623,7 +637,7 @@ class CallModel:
                 best = (abs(len(comps) - n_c), inc, V, len(comps))
         _, base, V, k1 = best
         info["tries"] = REJECT_TRIES
-        piv = _pivot(base[app_idx], n_tot) if len(app_idx) else 0.0
+        piv = max(new_med, 0.0) if new_med == new_med else 0.0   # the final pass restores the exact median
         found = None
 
         def at(theta, c=1.0):
@@ -665,17 +679,24 @@ class CallModel:
 
     # ---- duration ---------------------------------------------------------------------
     def _fit_duration(self, gap, lat, intra, tstart, tw_med, hp_med, dur):
+        """Make gaps + latencies add up to ``dur`` without moving the medians. Order: (1) the tail of
+        the human pauses (exponent theta on the part above the median), (2) a latency scale within
+        ``LAT_SCALE``, (3) the tail of the tool waits, (4) any latency scale. Human pauses come first
+        because they carry the duration; one exponent shared with the tool waits (first version)
+        doubled the share of tool waits above 5 min (0.84% vs 0.47% real on Copilot-Azure, 1.24% vs
+        0.64% on TraceLab) and with it the TTL misses inside turns."""
         C = len(gap)
         if C == 1:
             return gap, np.array([max(dur, 0.0)]), 1.0, 1.0
         gt, gh = gap[intra], gap[tstart]
         L = lat.sum()
         pt, ph = _pivot(gt), _pivot(gh)
+        tol = 1e-6 * max(dur, 1.0)
 
-        def total(th):
-            return _temper(gt, pt, GAP_EPS, th).sum() + _temper(gh, ph, GAP_EPS, th).sum()
-
-        def solve(lo, hi, target):
+        def solve(vals, piv, target):
+            def total(th):
+                return _temper(vals, piv, GAP_EPS, th).sum()
+            lo, hi = THETA_HARD
             if total(lo) >= target:
                 return lo
             if total(hi) <= target:
@@ -684,20 +705,20 @@ class CallModel:
                 mid = 0.5 * (lo + hi)
                 lo, hi = (mid, hi) if total(mid) < target else (lo, mid)
             return 0.5 * (lo + hi)
-        theta = solve(*THETA_SOFT, dur - L)
-        G = total(theta)
-        s = 1.0
-        if abs(G + L - dur) > 1e-6 * max(dur, 1.0):
-            s = float(np.clip((dur - G) / L, *LAT_SCALE)) if L > 0 else 1.0
-            if abs(G + s * L - dur) > 1e-6 * max(dur, 1.0):
-                theta = solve(*THETA_HARD, dur - s * L)
-                G = total(theta)
-                if L > 0 and dur - G > 0:      # last resort: any latency scale
-                    s = (dur - G) / L
+        th_h = solve(gh, ph, dur - L - gt.sum()) if len(gh) else 1.0
+        Gh = _temper(gh, ph, GAP_EPS, th_h).sum() if len(gh) else 0.0
+        Gt, th_t, s = gt.sum(), 1.0, 1.0
+        if abs(Gh + Gt + L - dur) > tol:
+            s = float(np.clip((dur - Gh - Gt) / L, *LAT_SCALE)) if L > 0 else 1.0
+            if abs(Gh + Gt + s * L - dur) > tol:
+                th_t = solve(gt, pt, dur - Gh - s * L) if len(gt) else 1.0
+                Gt = _temper(gt, pt, GAP_EPS, th_t).sum() if len(gt) else 0.0
+                if L > 0 and dur - Gh - Gt > 0:
+                    s = (dur - Gh - Gt) / L
         out = gap.copy()
-        out[intra] = _temper(gt, pt, GAP_EPS, theta)
-        out[tstart] = _temper(gh, ph, GAP_EPS, theta)
-        return np.maximum(out, 0.0), lat * s, float(theta), float(s)
+        out[intra] = _temper(gt, pt, GAP_EPS, th_t)
+        out[tstart] = _temper(gh, ph, GAP_EPS, th_h)
+        return np.maximum(out, 0.0), lat * s, float(th_h), float(s)
 
     # ---- record -----------------------------------------------------------------------
     def to_yaml(self, path) -> None:
@@ -755,7 +776,9 @@ def _lag1_scores(logres, strata, pair_ok, n_strata) -> float:
     a, b = z[1:][pair_ok[1:]], z[:-1][pair_ok[1:]]
     if len(a) < 10:
         return 0.0
-    return float(np.clip(np.corrcoef(a, b)[0, 1], 0.0, 0.95))
+    if np.std(a) == 0 or np.std(b) == 0:
+        return 0.0
+    return float(np.clip(np.nan_to_num(np.corrcoef(a, b)[0, 1]), 0.0, 0.95))
 
 
 def _fit_turns(T, C, sizes_by_session) -> tuple:
@@ -876,13 +899,14 @@ def fit_calls(train_df: pd.DataFrame, design: str = "pooled", ar: bool = True, k
     one = [f"user/turn{t}" for t in ("1", "2-4", "5+")] + \
           [f"tool/{c}/step{p}" for c in [*CATS, "none"] for p in ("2-3", "4-5", "6-9", "10+")]
     names = [f"{pv}/median_{b}/{x}" for pv in ("anthropic", "openai", "pooled")
-             for b in ("<500", "500-1000", "1000-2000", "2000-5000", ">5000") for x in one]
+             for b in MED_NAMES for x in one]
     p1 = np.r_[np.zeros(n_user), 1 + np.repeat(np.arange(NONE_CAT + 1), n_step)].astype(int)   # trigger x category
     p2 = np.r_[np.zeros(n_user), np.ones((NONE_CAT + 1) * n_step)].astype(int)                 # trigger
     mb = np.repeat(np.arange(3 * n_med), NEW_PER_MED)          # provider x median level
     pv = mb // n_med
     t1, t2 = np.tile(p1, 3 * n_med), np.tile(p2, 3 * n_med)
-    parent = [mb * 100 + t1, mb * 100 + t2, pv * 100 + t2, 1000 + t2]
+    ml = mb % n_med                                            # thin strata pool over providers before median levels
+    parent = [mb * 100 + t1, mb * 100 + t2, 10000 + ml * 100 + t2, 20000 + ml, 30000 + t2]
     M.tabs["new"], r_new = _fit_tables(np.r_[res_new[ok_new], res_new[ok_new]],
                                        np.r_[s_new[ok_new], s_new_pooled[ok_new]], n_new, parent, names)
     pair = ok_new & np.r_[False, ok_new[:-1]] & ~ts & ~first
@@ -897,11 +921,15 @@ def fit_calls(train_df: pd.DataFrame, design: str = "pooled", ar: bool = True, k
     res_out = np.log((out + OUT_EPS) / (med_out + OUT_EPS))
     cnt_all = np.bincount(code, minlength=ns)[code]
     ok_out = cnt_all >= 3
-    M.tabs["out"], r_out = _fit_tables(res_out[ok_out], last[ok_out].astype(int), 2, np.zeros(2, int),
-                                       ["not_last_of_turn", "last_of_turn"])
-    ar_out = _lag1_scores(np.where(ok_out, res_out, 0.0), np.where(ok_out, last.astype(int), -1),
-                          ok_out & np.r_[False, ok_out[:-1]] & ~first, 2)
-    rec["out_tokens"] = {"what": "output tokens per call, relative to the session median", "n": int(ok_out.sum()),
+    n_om = len(OUT_MED_EDGES) + 1
+    s_out = _bucket(med_out, OUT_MED_EDGES) * 2 + last.astype(int)
+    M.tabs["out"], r_out = _fit_tables(res_out[ok_out], s_out[ok_out], 2 * n_om, np.tile(np.arange(2), n_om),
+                                       [f"median_{b}/{x}" for b in ("<100", "100-200", "200-400", "400-1000", ">1000")
+                                        for x in ("not_last_of_turn", "last_of_turn")])
+    ar_out = _lag1_scores(np.where(ok_out, res_out, 0.0), np.where(ok_out, s_out, -1),
+                          ok_out & np.r_[False, ok_out[:-1]] & ~first, 2 * n_om)
+    rec["out_tokens"] = {"what": "output tokens per call, relative to the session median; by level of that median x last "
+                                 "call of its turn or not", "n": int(ok_out.sum()),
                          "lag1_normal_score_corr": round(ar_out, 4), "strata": r_out}
 
     # ---- gaps
@@ -964,18 +992,23 @@ def fit_calls(train_df: pd.DataFrame, design: str = "pooled", ar: bool = True, k
         rec["feature_fallbacks"][c] = {"what": "log(1 + feature) over training sessions", **r}
 
     # ---- rewrites (non-compaction shrinks)
-    p_shr = np.zeros((3, 2))
+    n_cb = len(CALLS_EDGES) + 1
+    p_shr = np.zeros((3, n_cb, 2))
     r_shr = {}
     nf = ~first
+    cbk = _bucket(C, CALLS_EDGES)[code]
     for p in range(3):
         mp = nf & ((prov == p) if p < 2 else True)
-        for j, mm in enumerate((ts, ~ts)):
-            p_shr[p, j] = float(shr[mp & mm].mean()) if (mp & mm).any() else 0.0
-        r_shr[["anthropic", "openai", "pooled"][p]] = {"p_at_turn_start": round(p_shr[p, 0], 5),
-                                                       "p_inside_turn": round(p_shr[p, 1], 5),
-                                                       "n_events": int((shr & mp).sum()), "n_calls": int(np.sum(mp))}
+        r_shr[["anthropic", "openai", "pooled"][p]] = {}
+        for b in range(n_cb):
+            for j, mm in enumerate((ts, ~ts)):
+                m = mp & mm & (cbk == b)
+                p_shr[p, b, j] = float(shr[m].mean()) if m.sum() >= MIN_STRATUM else \
+                    (float(shr[mp & mm].mean()) if (mp & mm).any() else 0.0)
+            r_shr[["anthropic", "openai", "pooled"][p]][["calls<20", "calls_20-99", "calls>=100"][b]] = {
+                "p_at_turn_start": round(p_shr[p, b, 0], 5), "p_inside_turn": round(p_shr[p, b, 1], 5),
+                "n_events": int((shr & mp & (cbk == b)).sum()), "n_calls": int(np.sum(mp & (cbk == b)))}
     M.par["p_shrink"] = p_shr
-
     def lin_tab(values, by, default):
         rows = []
         for p in range(3):
@@ -987,8 +1020,27 @@ def fit_calls(train_df: pd.DataFrame, design: str = "pooled", ar: bool = True, k
     with np.errstate(invalid="ignore", divide="ignore"):
         ratio = inn / prev
         keepf = pre / np.maximum(inn, 1.0)
-    M.tabs["shrink_ratio"] = lin_tab(ratio[shr], prov[shr], 0.98)
-    M.tabs["shrink_keep"] = lin_tab(keepf[shr], prov[shr], 0.8)
+    prs = np.column_stack([ratio[shr], keepf[shr]])
+    sub_rng = np.random.default_rng(0)
+    csb = _bucket(np.nan_to_num(per_call("cacheable_share")), CS_EDGES)[shr]
+    M.par["shr_pairs"] = []
+    r_pairs = {}
+
+    def cap(v):
+        return v[sub_rng.choice(len(v), 50_000, replace=False)] if len(v) > 50_000 else v
+    for p in range(3):
+        mp = (prov[shr] == p) if p < 2 else np.ones(len(prs), bool)
+        allp = prs[mp] if mp.sum() >= 20 else prs if len(prs) else np.array([[0.98, 0.8]])
+        rows = []
+        for b in range(len(CS_EDGES) + 1):
+            v = prs[mp & (csb == b)]
+            r_pairs[f"{['anthropic', 'openai', 'pooled'][p]}/cacheable_{['<0.8', '0.8-0.9', '0.9-0.95', '>0.95'][b]}"] = {
+                "n": int(len(v)), "share_keep_under_half": round(float((v[:, 1] < 0.5).mean()), 4) if len(v) else None,
+                "share_keep_all": round(float((v[:, 1] >= 1).mean()), 4) if len(v) else None,
+                **({"fallback": "n<50: the provider's pairs"} if len(v) < 50 else {})}
+            rows.append(cap(v if len(v) >= 50 else allp))
+        rows.append(cap(allp))                      # cacheable_share unknown
+        M.par["shr_pairs"].append(rows)
     tok = max(inn.sum(), 1.0)
     rec["rewrites"] = {"what": "prompt shrinks that are not compactions (drop <= 50% or context < 20K): "
                                "prompt_k = ratio * prompt_{k-1}, of which a fraction keep is a reused prefix",
@@ -997,7 +1049,15 @@ def fit_calls(train_df: pd.DataFrame, design: str = "pooled", ar: bool = True, k
                        "miss_tokens_over_prompt_tokens": round(float((inn - pre)[shr].sum() / tok), 5),
                        "ratio_q05_50_95": [round(float(v), 4) for v in np.quantile(ratio[shr], [.05, .5, .95])] if shr.any() else None,
                        "keep_q05_50_95": [round(float(v), 4) for v in np.quantile(keepf[shr], [.05, .5, .95])] if shr.any() else None,
-                       "family": "empirical (ratio, keep drawn independently)", "by_provider": r_shr}
+                       "share_keeping_the_whole_prompt": round(float((keepf[shr] >= 1).mean()), 4) if shr.any() else None,
+                       "share_keeping_under_half": round(float((keepf[shr] < 0.5).mean()), 4) if shr.any() else None,
+                       "corr_ratio_keep": round(float(np.corrcoef(ratio[shr], keepf[shr])[0, 1]), 4) if shr.sum() > 10 else None,
+                       "new_tokens": "prompt - floor(keep x prompt); counts toward the session median",
+                       "rate": "per call, by provider x calls bucket x (turn start | inside turn)",
+                       "family": "empirical: (ratio, keep) pairs resampled jointly, by provider x level of the "
+                                 "session's cacheable_share (up to 50,000 stored per cell)",
+                       "pairs": r_pairs,
+                       "by_provider": r_shr}
 
     # ---- compaction
     rec["compaction"] = _fit_compaction(M, d, f, inn, prev, pre, comp, first, code, prov, prov_s, ratio, keepf, lin_tab)
@@ -1085,6 +1145,9 @@ def _fit_compaction(M, d, f, inn, prev, pre, comp, first, code, prov, prov_s, ra
                 "hazard": {f"{b * HAZ_DU:.2f}": [round(float(h[b]), 5), int(ev[b]), int(risk[b])] for b in nz},
                 "hazard_columns": "u bin start: [hazard, triggers, runs at risk]"}
     M.par["haz_logS"] = logS
+    M.par["trigger_med"] = np.array([float(np.median(prev[comp & ((prov == p) if p < 2 else True)]))
+                                     if (comp & ((prov == p) if p < 2 else True)).sum() >= 5 else 0.83 * W_REF[p]
+                                     for p in range(3)])
     M.par["cap_free"], M.par["cap_nocomp"] = caps_free, caps0
     rec["cap_tokens"] = {"forced_compaction_at": caps_free.tolist(), "max_prompt_of_sessions_without_compaction_q999": caps0.tolist(),
                          "order": "anthropic, openai, pooled"}

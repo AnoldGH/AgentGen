@@ -50,7 +50,7 @@ new_tokens:
   what: 'tokens appended per call, relative to the session median; by trigger (user message: turn number; tool result: tool category x position in turn) x level of the session median x provider (pooled
     = both, for an unknown provider)'
   n: 643852
-  lag1_normal_score_corr: 0.3187
+  lag1_normal_score_corr: 0.3181
   strata:
     anthropic/median_<500/user/turn1:
       n: 6963
@@ -1894,454 +1894,1372 @@ new_tokens:
       - 2.987
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 3
-    anthropic/median_>5000/user/turn1:
-      n: 38019
-      ks_lognormal: 0.053
-      log_mean: -0.2404
-      log_sd: 0.9562
+    anthropic/median_5000-10000/user/turn1:
+      n: 1102
+      ks_lognormal: 0.2045
+      log_mean: -0.2139
+      log_sd: 0.848
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -2.638
-      - -1.926
-      - -0.758
-      - -0.231
-      - 0.275
-      - 1.381
-      - 2.107
-      - 3.174
+      - -3.189
+      - -2.174
+      - -0.365
+      - 0.04
+      - 0.34
+      - 0.634
+      - 0.835
+      - 1.425
       fallback: 'n<200: pooled over its level-3 parent stratum'
-      n_own: 20
-    anthropic/median_>5000/user/turn2-4:
-      n: 38019
-      ks_lognormal: 0.053
-      log_mean: -0.2404
-      log_sd: 0.9562
+      n_own: 18
+    anthropic/median_5000-10000/user/turn2-4:
+      n: 1102
+      ks_lognormal: 0.2045
+      log_mean: -0.2139
+      log_sd: 0.848
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -2.638
-      - -1.926
-      - -0.758
-      - -0.231
-      - 0.275
-      - 1.381
-      - 2.107
-      - 3.174
+      - -3.189
+      - -2.174
+      - -0.365
+      - 0.04
+      - 0.34
+      - 0.634
+      - 0.835
+      - 1.425
       fallback: 'n<200: pooled over its level-3 parent stratum'
-      n_own: 26
-    anthropic/median_>5000/user/turn5+:
-      n: 38019
-      ks_lognormal: 0.053
-      log_mean: -0.2404
-      log_sd: 0.9562
+      n_own: 23
+    anthropic/median_5000-10000/user/turn5+:
+      n: 1102
+      ks_lognormal: 0.2045
+      log_mean: -0.2139
+      log_sd: 0.848
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -2.638
-      - -1.926
-      - -0.758
-      - -0.231
-      - 0.275
-      - 1.381
-      - 2.107
-      - 3.174
+      - -3.189
+      - -2.174
+      - -0.365
+      - 0.04
+      - 0.34
+      - 0.634
+      - 0.835
+      - 1.425
       fallback: 'n<200: pooled over its level-3 parent stratum'
       n_own: 7
-    anthropic/median_>5000/tool/agent/step2-3:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+    anthropic/median_5000-10000/tool/agent/step2-3:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -3.382
+      - -2.262
+      - -0.673
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 11
-    anthropic/median_>5000/tool/agent/step4-5:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 10
+    anthropic/median_5000-10000/tool/agent/step4-5:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -3.382
+      - -2.262
+      - -0.673
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 3
-    anthropic/median_>5000/tool/agent/step6-9:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+    anthropic/median_5000-10000/tool/agent/step6-9:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -3.382
+      - -2.262
+      - -0.673
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 13
-    anthropic/median_>5000/tool/agent/step10+:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 10
+    anthropic/median_5000-10000/tool/agent/step10+:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -3.382
+      - -2.262
+      - -0.673
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 5
-    anthropic/median_>5000/tool/exec/step2-3:
-      n: 239
-      ks_lognormal: 0.081
-      log_mean: -0.5241
-      log_sd: 1.0671
+    anthropic/median_5000-10000/tool/exec/step2-3:
+      n: 209
+      ks_lognormal: 0.0789
+      log_mean: -0.4818
+      log_sd: 1.0053
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.436
-      - -2.476
-      - -1.183
-      - -0.314
-      - 0.175
-      - 1.0
-      - 1.676
-      - 1.95
-    anthropic/median_>5000/tool/exec/step4-5:
-      n: 771
-      ks_lognormal: 0.0782
-      log_mean: -0.7387
-      log_sd: 1.0789
+      - -3.08
+      - -2.295
+      - -1.12
+      - -0.294
+      - 0.168
+      - 0.986
+      - 1.68
+      - 1.955
+    anthropic/median_5000-10000/tool/exec/step4-5:
+      n: 691
+      ks_lognormal: 0.07
+      log_mean: -0.6719
+      log_sd: 1.0054
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.892
-      - -2.782
-      - -1.354
-      - -0.571
-      - 0.0
-      - 0.625
-      - 1.323
-      - 1.843
+      - -3.588
+      - -2.6
+      - -1.228
+      - -0.525
+      - 0.015
+      - 0.616
+      - 1.474
+      - 1.859
       fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 163
-    anthropic/median_>5000/tool/exec/step6-9:
-      n: 229
-      ks_lognormal: 0.0798
-      log_mean: -0.8102
-      log_sd: 0.9626
+      n_own: 142
+    anthropic/median_5000-10000/tool/exec/step6-9:
+      n: 208
+      ks_lognormal: 0.0686
+      log_mean: -0.7136
+      log_sd: 0.8521
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.965
-      - -2.512
-      - -1.355
-      - -0.665
-      - -0.021
-      - 0.452
-      - 0.777
-      - 0.892
-    anthropic/median_>5000/tool/exec/step10+:
-      n: 771
-      ks_lognormal: 0.0782
-      log_mean: -0.7387
-      log_sd: 1.0789
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.892
-      - -2.782
-      - -1.354
-      - -0.571
+      - -3.01
+      - -2.206
+      - -1.263
+      - -0.623
       - 0.0
-      - 0.625
-      - 1.323
-      - 1.843
+      - 0.466
+      - 0.783
+      - 0.893
+    anthropic/median_5000-10000/tool/exec/step10+:
+      n: 691
+      ks_lognormal: 0.07
+      log_mean: -0.6719
+      log_sd: 1.0054
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.588
+      - -2.6
+      - -1.228
+      - -0.525
+      - 0.015
+      - 0.616
+      - 1.474
+      - 1.859
       fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 140
-    anthropic/median_>5000/tool/edit/step2-3:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 132
+    anthropic/median_5000-10000/tool/edit/step2-3:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -3.382
+      - -2.262
+      - -0.673
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 9
+    anthropic/median_5000-10000/tool/edit/step4-5:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 7
+    anthropic/median_5000-10000/tool/edit/step6-9:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 12
+    anthropic/median_5000-10000/tool/edit/step10+:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 5
+    anthropic/median_5000-10000/tool/read/step2-3:
+      n: 250
+      ks_lognormal: 0.142
+      log_mean: 0.3467
+      log_sd: 0.9935
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.018
+      - -1.549
+      - 0.0
+      - 0.378
+      - 1.003
+      - 1.736
+      - 2.08
+      - 2.34
+    anthropic/median_5000-10000/tool/read/step4-5:
+      n: 284
+      ks_lognormal: 0.1578
+      log_mean: 0.2125
+      log_sd: 0.7923
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.329
+      - -1.44
+      - -0.016
+      - 0.209
+      - 0.652
+      - 1.379
+      - 1.779
+      - 2.143
+    anthropic/median_5000-10000/tool/read/step6-9:
+      n: 324
+      ks_lognormal: 0.1378
+      log_mean: 0.0193
+      log_sd: 0.7742
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.608
+      - -1.338
+      - -0.259
+      - 0.064
+      - 0.434
+      - 1.192
+      - 1.666
+      - 1.992
+    anthropic/median_5000-10000/tool/read/step10+:
+      n: 1000
+      ks_lognormal: 0.1373
+      log_mean: 0.1253
+      log_sd: 0.86
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.742
+      - -1.551
+      - -0.125
+      - 0.132
+      - 0.581
+      - 1.435
+      - 1.892
+      - 2.276
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 142
+    anthropic/median_5000-10000/tool/other/step2-3:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 11
-    anthropic/median_>5000/tool/edit/step4-5:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+    anthropic/median_5000-10000/tool/other/step4-5:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -3.382
+      - -2.262
+      - -0.673
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 5
+    anthropic/median_5000-10000/tool/other/step6-9:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 7
+    anthropic/median_5000-10000/tool/other/step10+:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 3
+    anthropic/median_5000-10000/tool/none/step2-3:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_5000-10000/tool/none/step4-5:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_5000-10000/tool/none/step6-9:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_5000-10000/tool/none/step10+:
+      n: 1778
+      ks_lognormal: 0.1248
+      log_mean: -0.2058
+      log_sd: 1.0127
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.382
+      - -2.262
+      - -0.673
+      - 0.0
+      - 0.377
+      - 1.289
+      - 1.784
+      - 2.261
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/user/turn1:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 2
+    anthropic/median_10000-20000/user/turn2-4:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 3
+    anthropic/median_10000-20000/user/turn5+:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/agent/step2-3:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/agent/step4-5:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/agent/step6-9:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 3
+    anthropic/median_10000-20000/tool/agent/step10+:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/exec/step2-3:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 29
+    anthropic/median_10000-20000/tool/exec/step4-5:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 21
+    anthropic/median_10000-20000/tool/exec/step6-9:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 21
+    anthropic/median_10000-20000/tool/exec/step10+:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 8
-    anthropic/median_>5000/tool/edit/step6-9:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+    anthropic/median_10000-20000/tool/edit/step2-3:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 14
-    anthropic/median_>5000/tool/edit/step10+:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 2
+    anthropic/median_10000-20000/tool/edit/step4-5:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 6
-    anthropic/median_>5000/tool/read/step2-3:
-      n: 328
-      ks_lognormal: 0.1764
-      log_mean: 0.2695
-      log_sd: 1.0095
+      n_own: 1
+    anthropic/median_10000-20000/tool/edit/step6-9:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.141
-      - -1.987
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.33
-      - 0.83
-      - 1.585
-      - 1.975
-      - 2.331
-    anthropic/median_>5000/tool/read/step4-5:
-      n: 350
-      ks_lognormal: 0.1983
-      log_mean: 0.1229
-      log_sd: 0.8871
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.0
-      - -1.568
-      - -0.039
-      - 0.148
-      - 0.609
-      - 1.333
-      - 1.76
-      - 2.112
-    anthropic/median_>5000/tool/read/step6-9:
-      n: 364
-      ks_lognormal: 0.1428
-      log_mean: 0.0
-      log_sd: 0.7928
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -2.64
-      - -1.397
-      - -0.264
-      - 0.054
-      - 0.434
-      - 1.178
-      - 1.626
-      - 1.985
-    anthropic/median_>5000/tool/read/step10+:
-      n: 1205
-      ks_lognormal: 0.163
-      log_mean: 0.0817
-      log_sd: 0.8982
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.017
-      - -1.666
-      - -0.12
-      - 0.119
-      - 0.56
-      - 1.39
-      - 1.867
-      - 2.272
-      fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 163
-    anthropic/median_>5000/tool/other/step2-3:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
-      - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 11
-    anthropic/median_>5000/tool/other/step4-5:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 2
+    anthropic/median_10000-20000/tool/edit/step10+:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 5
-    anthropic/median_>5000/tool/other/step6-9:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 1
+    anthropic/median_10000-20000/tool/read/step2-3:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 7
-    anthropic/median_>5000/tool/other/step10+:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 68
+    anthropic/median_10000-20000/tool/read/step4-5:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 3
-    anthropic/median_>5000/tool/none/step2-3:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+      n_own: 57
+    anthropic/median_10000-20000/tool/read/step6-9:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 38
+    anthropic/median_10000-20000/tool/read/step10+:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 21
+    anthropic/median_10000-20000/tool/other/step2-3:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    anthropic/median_>5000/tool/none/step4-5:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+    anthropic/median_10000-20000/tool/other/step4-5:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    anthropic/median_>5000/tool/none/step6-9:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+    anthropic/median_10000-20000/tool/other/step6-9:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    anthropic/median_>5000/tool/none/step10+:
-      n: 2073
-      ks_lognormal: 0.145
-      log_mean: -0.2429
-      log_sd: 1.0593
+    anthropic/median_10000-20000/tool/other/step10+:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.493
-      - -2.389
-      - -0.709
+      - -4.296
+      - -3.13
+      - -1.201
       - 0.0
-      - 0.375
-      - 1.227
-      - 1.762
-      - 2.251
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
       fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/none/step2-3:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/none/step4-5:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/none/step6-9:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_10000-20000/tool/none/step10+:
+      n: 272
+      ks_lognormal: 0.2533
+      log_mean: -0.4518
+      log_sd: 1.27
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.296
+      - -3.13
+      - -1.201
+      - 0.0
+      - 0.353
+      - 0.94
+      - 1.343
+      - 1.713
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/user/turn1:
+      n: 648
+      ks_lognormal: 0.1405
+      log_mean: -0.2848
+      log_sd: 0.4969
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.977
+      - -0.65
+      - -0.384
+      - 0.176
+      - 0.435
+      - 0.464
+      - 0.479
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/user/turn2-4:
+      n: 648
+      ks_lognormal: 0.1405
+      log_mean: -0.2848
+      log_sd: 0.4969
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.977
+      - -0.65
+      - -0.384
+      - 0.176
+      - 0.435
+      - 0.464
+      - 0.479
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/user/turn5+:
+      n: 648
+      ks_lognormal: 0.1405
+      log_mean: -0.2848
+      log_sd: 0.4969
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.977
+      - -0.65
+      - -0.384
+      - 0.176
+      - 0.435
+      - 0.464
+      - 0.479
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/agent/step2-3:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 1
+    anthropic/median_>20000/tool/agent/step4-5:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/agent/step6-9:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/agent/step10+:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/exec/step2-3:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 1
+    anthropic/median_>20000/tool/exec/step4-5:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/exec/step6-9:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/exec/step10+:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/edit/step2-3:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/edit/step4-5:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/edit/step6-9:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/edit/step10+:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/read/step2-3:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 10
+    anthropic/median_>20000/tool/read/step4-5:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 9
+    anthropic/median_>20000/tool/read/step6-9:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 2
+    anthropic/median_>20000/tool/read/step10+:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/other/step2-3:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/other/step4-5:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/other/step6-9:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/other/step10+:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/none/step2-3:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/none/step4-5:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/none/step6-9:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
+      n_own: 0
+    anthropic/median_>20000/tool/none/step10+:
+      n: 23678
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.738
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-3 parent stratum'
       n_own: 0
     openai/median_<500/user/turn1:
       n: 209
@@ -4225,433 +5143,1343 @@ new_tokens:
       - 2.914
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 6
-    openai/median_>5000/user/turn1:
-      n: 841
-      ks_lognormal: 0.1139
-      log_mean: -0.2555
-      log_sd: 0.7737
+    openai/median_5000-10000/user/turn1:
+      n: 503
+      ks_lognormal: 0.2069
+      log_mean: -0.2178
+      log_sd: 0.8618
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.138
-      - -1.641
-      - -0.611
-      - -0.079
-      - 0.318
-      - 0.584
-      - 0.781
-      - 1.296
+      - -3.188
+      - -2.172
+      - -0.365
+      - 0.041
+      - 0.348
+      - 0.657
+      - 0.835
+      - 1.355
       fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 82
-    openai/median_>5000/user/turn2-4:
-      n: 841
-      ks_lognormal: 0.1139
-      log_mean: -0.2555
-      log_sd: 0.7737
+      n_own: 44
+    openai/median_5000-10000/user/turn2-4:
+      n: 503
+      ks_lognormal: 0.2069
+      log_mean: -0.2178
+      log_sd: 0.8618
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.138
-      - -1.641
-      - -0.611
-      - -0.079
-      - 0.318
-      - 0.584
-      - 0.781
-      - 1.296
+      - -3.188
+      - -2.172
+      - -0.365
+      - 0.041
+      - 0.348
+      - 0.657
+      - 0.835
+      - 1.355
       fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 129
-    openai/median_>5000/user/turn5+:
-      n: 630
-      ks_lognormal: 0.1042
-      log_mean: -0.2145
-      log_sd: 0.6569
+      n_own: 87
+    openai/median_5000-10000/user/turn5+:
+      n: 372
+      ks_lognormal: 0.2034
+      log_mean: -0.1328
+      log_sd: 0.7196
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -2.39
-      - -1.418
-      - -0.612
-      - -0.091
-      - 0.327
-      - 0.573
-      - 0.752
-      - 1.064
-    openai/median_>5000/tool/agent/step2-3:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+      - -2.473
+      - -1.622
+      - -0.235
+      - 0.054
+      - 0.333
+      - 0.622
+      - 0.799
+      - 1.219
+    openai/median_5000-10000/tool/agent/step2-3:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 37
-    openai/median_>5000/tool/agent/step4-5:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+      n_own: 9
+    openai/median_5000-10000/tool/agent/step4-5:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 5
-    openai/median_>5000/tool/agent/step6-9:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 15
-    openai/median_>5000/tool/agent/step10+:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 39
-    openai/median_>5000/tool/exec/step2-3:
-      n: 1062
-      ks_lognormal: 0.2038
-      log_mean: -0.3537
-      log_sd: 1.2499
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.451
-      - -3.143
-      - -0.75
-      - 0.035
-      - 0.463
-      - 1.012
-      - 1.32
-      - 1.604
-    openai/median_>5000/tool/exec/step4-5:
-      n: 756
-      ks_lognormal: 0.1608
-      log_mean: -0.1052
-      log_sd: 0.961
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.335
-      - -2.217
-      - -0.391
-      - 0.055
-      - 0.471
-      - 1.078
-      - 1.448
-      - 1.859
-    openai/median_>5000/tool/exec/step6-9:
-      n: 994
-      ks_lognormal: 0.1277
-      log_mean: -0.4562
-      log_sd: 1.0662
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.675
-      - -2.594
-      - -1.02
-      - -0.124
-      - 0.207
-      - 0.872
-      - 1.484
-      - 1.783
-    openai/median_>5000/tool/exec/step10+:
-      n: 737
-      ks_lognormal: 0.1049
-      log_mean: -1.0509
-      log_sd: 1.3791
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -4.436
-      - -3.704
-      - -2.036
-      - -0.763
-      - 0.07
-      - 0.714
-      - 1.026
-      - 1.604
-    openai/median_>5000/tool/edit/step2-3:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 28
-    openai/median_>5000/tool/edit/step4-5:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 36
-    openai/median_>5000/tool/edit/step6-9:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 21
-    openai/median_>5000/tool/edit/step10+:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 45
-    openai/median_>5000/tool/read/step2-3:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 1
-    openai/median_>5000/tool/read/step4-5:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+    openai/median_5000-10000/tool/agent/step6-9:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 3
+    openai/median_5000-10000/tool/agent/step10+:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 8
+    openai/median_5000-10000/tool/exec/step2-3:
+      n: 783
+      ks_lognormal: 0.2207
+      log_mean: -0.305
+      log_sd: 1.2936
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.278
+      - -3.108
+      - -0.751
+      - 0.201
+      - 0.52
+      - 1.076
+      - 1.342
+      - 1.677
+    openai/median_5000-10000/tool/exec/step4-5:
+      n: 466
+      ks_lognormal: 0.196
+      log_mean: -0.1
+      log_sd: 1.0885
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.441
+      - -2.645
+      - -0.332
+      - 0.112
+      - 0.528
+      - 1.201
+      - 1.481
+      - 1.933
+    openai/median_5000-10000/tool/exec/step6-9:
+      n: 623
+      ks_lognormal: 0.1249
+      log_mean: -0.3911
+      log_sd: 1.0738
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.553
+      - -2.599
+      - -0.913
+      - -0.063
+      - 0.263
+      - 0.932
+      - 1.625
+      - 2.018
+    openai/median_5000-10000/tool/exec/step10+:
+      n: 540
+      ks_lognormal: 0.1221
+      log_mean: -0.7398
+      log_sd: 1.159
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.778
+      - -2.737
+      - -1.643
+      - -0.485
+      - 0.151
+      - 0.748
+      - 1.146
+      - 1.613
+    openai/median_5000-10000/tool/edit/step2-3:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 28
+    openai/median_5000-10000/tool/edit/step4-5:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 36
+    openai/median_5000-10000/tool/edit/step6-9:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 13
+    openai/median_5000-10000/tool/edit/step10+:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 15
+    openai/median_5000-10000/tool/read/step2-3:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 1
+    openai/median_5000-10000/tool/read/step4-5:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    openai/median_>5000/tool/read/step6-9:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+    openai/median_5000-10000/tool/read/step6-9:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    openai/median_>5000/tool/read/step10+:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+    openai/median_5000-10000/tool/read/step10+:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    openai/median_>5000/tool/other/step2-3:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+    openai/median_5000-10000/tool/other/step2-3:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    openai/median_>5000/tool/other/step4-5:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+    openai/median_5000-10000/tool/other/step4-5:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 0
-    openai/median_>5000/tool/other/step6-9:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+    openai/median_5000-10000/tool/other/step6-9:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 2
-    openai/median_>5000/tool/other/step10+:
-      n: 15160
-      ks_lognormal: 0.1428
-      log_mean: -0.0324
-      log_sd: 0.9294
+    openai/median_5000-10000/tool/other/step10+:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.722
-      - -1.889
-      - -0.304
-      - 0.125
-      - 0.493
-      - 1.033
-      - 1.385
-      - 1.636
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 11
-    openai/median_>5000/tool/none/step2-3:
-      n: 472
-      ks_lognormal: 0.1838
-      log_mean: -0.575
-      log_sd: 1.4619
+    openai/median_5000-10000/tool/none/step2-3:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.73
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 2
+    openai/median_5000-10000/tool/none/step4-5:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 2
+    openai/median_5000-10000/tool/none/step6-9:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 4
+    openai/median_5000-10000/tool/none/step10+:
+      n: 2547
+      ks_lognormal: 0.1574
+      log_mean: -0.4413
+      log_sd: 1.2175
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.468
+      - -2.928
+      - -1.191
+      - 0.0
+      - 0.41
+      - 1.034
+      - 1.5
+      - 2.534
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/user/turn1:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 4
+    openai/median_10000-20000/user/turn2-4:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 8
+    openai/median_10000-20000/user/turn5+:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 2
+    openai/median_10000-20000/tool/agent/step2-3:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/agent/step4-5:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/agent/step6-9:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/agent/step10+:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/exec/step2-3:
+      n: 220
+      ks_lognormal: 0.2561
+      log_mean: -0.4171
+      log_sd: 1.1495
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.784
+      - -3.253
+      - -0.454
+      - -0.003
+      - 0.172
+      - 0.642
+      - 0.933
+      - 1.336
+    openai/median_10000-20000/tool/exec/step4-5:
+      n: 214
+      ks_lognormal: 0.174
+      log_mean: 0.0262
+      log_sd: 0.7114
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.435
+      - -1.489
+      - -0.157
+      - 0.125
+      - 0.491
+      - 0.822
+      - 1.093
+      - 1.222
+    openai/median_10000-20000/tool/exec/step6-9:
+      n: 264
+      ks_lognormal: 0.1688
+      log_mean: -0.2272
+      log_sd: 0.7986
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.607
+      - -1.841
+      - -0.569
+      - 0.0
+      - 0.228
+      - 0.81
+      - 1.095
+      - 1.444
+    openai/median_10000-20000/tool/exec/step10+:
+      n: 790
+      ks_lognormal: 0.1921
+      log_mean: -0.2916
+      log_sd: 0.9975
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.524
+      - -0.534
+      - 0.0
+      - 0.282
+      - 0.765
+      - 1.016
+      - 1.446
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 92
+    openai/median_10000-20000/tool/edit/step2-3:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/edit/step4-5:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/edit/step6-9:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 2
+    openai/median_10000-20000/tool/edit/step10+:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 5
+    openai/median_10000-20000/tool/read/step2-3:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/read/step4-5:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/read/step6-9:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/read/step10+:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/other/step2-3:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/other/step4-5:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/other/step6-9:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/other/step10+:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/none/step2-3:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/none/step4-5:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/none/step6-9:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_10000-20000/tool/none/step10+:
+      n: 797
+      ks_lognormal: 0.1925
+      log_mean: -0.291
+      log_sd: 0.9965
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.742
+      - -2.516
+      - -0.535
+      - 0.0
+      - 0.284
+      - 0.762
+      - 1.014
+      - 1.445
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/user/turn1:
+      n: 324
+      ks_lognormal: 0.1405
+      log_mean: -0.2848
+      log_sd: 0.4969
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.977
+      - -0.65
+      - -0.384
+      - 0.176
+      - 0.435
+      - 0.464
+      - 0.477
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 34
+    openai/median_>20000/user/turn2-4:
+      n: 324
+      ks_lognormal: 0.1405
+      log_mean: -0.2848
+      log_sd: 0.4969
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.977
+      - -0.65
+      - -0.384
+      - 0.176
+      - 0.435
+      - 0.464
+      - 0.477
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 34
+    openai/median_>20000/user/turn5+:
+      n: 256
+      ks_lognormal: 0.201
+      log_mean: -0.3351
+      log_sd: 0.5329
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.984
+      - -0.678
+      - -0.557
+      - 0.32
+      - 0.452
+      - 0.468
+      - 0.478
+    openai/median_>20000/tool/agent/step2-3:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 28
+    openai/median_>20000/tool/agent/step4-5:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 4
+    openai/median_>20000/tool/agent/step6-9:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 12
+    openai/median_>20000/tool/agent/step10+:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 31
+    openai/median_>20000/tool/exec/step2-3:
+      n: 347
+      ks_lognormal: 0.1323
+      log_mean: -1.5107
+      log_sd: 1.3489
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.981
+      - -2.516
+      - -1.1
+      - -0.481
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 59
+    openai/median_>20000/tool/exec/step4-5:
+      n: 347
+      ks_lognormal: 0.1323
+      log_mean: -1.5107
+      log_sd: 1.3489
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.981
+      - -2.516
+      - -1.1
+      - -0.481
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 76
+    openai/median_>20000/tool/exec/step6-9:
+      n: 347
+      ks_lognormal: 0.1323
+      log_mean: -1.5107
+      log_sd: 1.3489
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.981
+      - -2.516
+      - -1.1
+      - -0.481
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 107
+    openai/median_>20000/tool/exec/step10+:
+      n: 347
+      ks_lognormal: 0.1323
+      log_mean: -1.5107
+      log_sd: 1.3489
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.981
+      - -2.516
+      - -1.1
+      - -0.481
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 105
+    openai/median_>20000/tool/edit/step2-3:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/edit/step4-5:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/edit/step6-9:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 6
+    openai/median_>20000/tool/edit/step10+:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 25
+    openai/median_>20000/tool/read/step2-3:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/read/step4-5:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/read/step6-9:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/read/step10+:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/other/step2-3:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/other/step4-5:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/other/step6-9:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/other/step10+:
+      n: 11816
+      ks_lognormal: 0.1234
+      log_mean: 0.0732
+      log_sd: 0.8186
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.843
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    openai/median_>20000/tool/none/step2-3:
+      n: 470
+      ks_lognormal: 0.1856
+      log_mean: -0.5876
+      log_sd: 1.4519
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.731
       - -3.67
       - -0.865
-      - -0.08
+      - -0.081
       - 0.505
-      - 1.045
-      - 1.089
-      - 2.416
-    openai/median_>5000/tool/none/step4-5:
-      n: 400
-      ks_lognormal: 0.1428
-      log_mean: 0.2232
-      log_sd: 0.7977
+      - 1.029
+      - 1.085
+      - 1.099
+    openai/median_>20000/tool/none/step4-5:
+      n: 398
+      ks_lognormal: 0.147
+      log_mean: 0.2072
+      log_sd: 0.767
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -0.864
+      - -0.899
       - -0.794
-      - -0.298
-      - 0.286
-      - 0.461
-      - 1.496
-      - 1.537
-      - 3.457
-    openai/median_>5000/tool/none/step6-9:
-      n: 640
-      ks_lognormal: 0.0867
-      log_mean: 0.2651
-      log_sd: 0.5542
+      - -0.302
+      - 0.278
+      - 0.458
+      - 1.495
+      - 1.528
+      - 1.542
+    openai/median_>20000/tool/none/step6-9:
+      n: 636
+      ks_lognormal: 0.0891
+      log_mean: 0.2723
+      log_sd: 0.5478
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -0.674
-      - -0.613
-      - -0.165
+      - -0.667
+      - -0.609
+      - -0.156
       - 0.333
-      - 0.614
+      - 0.616
       - 1.386
       - 1.453
       - 1.471
-    openai/median_>5000/tool/none/step10+:
+    openai/median_>20000/tool/none/step10+:
       n: 9859
       ks_lognormal: 0.0405
       log_mean: 0.1904
@@ -6494,427 +8322,1337 @@ new_tokens:
       - 3.146
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 9
-    pooled/median_>5000/user/turn1:
-      n: 894
-      ks_lognormal: 0.1172
-      log_mean: -0.2571
-      log_sd: 0.773
+    pooled/median_5000-10000/user/turn1:
+      n: 551
+      ks_lognormal: 0.2045
+      log_mean: -0.2139
+      log_sd: 0.848
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.084
-      - -1.677
-      - -0.611
-      - -0.066
-      - 0.312
-      - 0.581
-      - 0.777
-      - 1.286
+      - -3.183
+      - -2.174
+      - -0.365
+      - 0.04
+      - 0.34
+      - 0.628
+      - 0.835
+      - 1.346
       fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 102
-    pooled/median_>5000/user/turn2-4:
-      n: 894
-      ks_lognormal: 0.1172
-      log_mean: -0.2571
-      log_sd: 0.773
+      n_own: 62
+    pooled/median_5000-10000/user/turn2-4:
+      n: 551
+      ks_lognormal: 0.2045
+      log_mean: -0.2139
+      log_sd: 0.848
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.084
-      - -1.677
-      - -0.611
-      - -0.066
-      - 0.312
-      - 0.581
-      - 0.777
-      - 1.286
+      - -3.183
+      - -2.174
+      - -0.365
+      - 0.04
+      - 0.34
+      - 0.628
+      - 0.835
+      - 1.346
       fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 155
-    pooled/median_>5000/user/turn5+:
-      n: 637
-      ks_lognormal: 0.1047
-      log_mean: -0.2147
-      log_sd: 0.6613
+      n_own: 110
+    pooled/median_5000-10000/user/turn5+:
+      n: 379
+      ks_lognormal: 0.2065
+      log_mean: -0.1347
+      log_sd: 0.7254
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -2.442
-      - -1.421
-      - -0.611
-      - -0.082
-      - 0.326
-      - 0.57
-      - 0.752
-      - 1.06
-    pooled/median_>5000/tool/agent/step2-3:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
+      - -2.484
+      - -1.645
+      - -0.233
+      - 0.058
+      - 0.331
+      - 0.621
+      - 0.795
+      - 1.215
+    pooled/median_5000-10000/tool/agent/step2-3:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 48
-    pooled/median_>5000/tool/agent/step4-5:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 8
-    pooled/median_>5000/tool/agent/step6-9:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 28
-    pooled/median_>5000/tool/agent/step10+:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 44
-    pooled/median_>5000/tool/exec/step2-3:
-      n: 1301
-      ks_lognormal: 0.1787
-      log_mean: -0.385
-      log_sd: 1.2201
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.469
-      - -3.105
-      - -0.855
+      - -3.434
+      - -2.747
+      - -0.925
       - 0.0
-      - 0.442
-      - 1.012
-      - 1.413
-      - 1.894
-    pooled/median_>5000/tool/exec/step4-5:
-      n: 919
-      ks_lognormal: 0.1672
-      log_mean: -0.2144
-      log_sd: 1.0435
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 19
+    pooled/median_5000-10000/tool/agent/step4-5:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.647
-      - -2.584
-      - -0.545
+      - -3.434
+      - -2.747
+      - -0.925
       - 0.0
-      - 0.408
-      - 1.052
-      - 1.425
-      - 1.818
-    pooled/median_>5000/tool/exec/step6-9:
-      n: 1223
-      ks_lognormal: 0.1128
-      log_mean: -0.5225
-      log_sd: 1.0567
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.775
-      - -2.588
-      - -1.077
-      - -0.251
-      - 0.16
-      - 0.82
-      - 1.366
-      - 1.77
-    pooled/median_>5000/tool/exec/step10+:
-      n: 877
-      ks_lognormal: 0.0879
-      log_mean: -1.0441
-      log_sd: 1.3256
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -4.307
-      - -3.559
-      - -1.963
-      - -0.784
-      - 0.019
-      - 0.669
-      - 1.023
-      - 1.598
-    pooled/median_>5000/tool/edit/step2-3:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
       fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 39
-    pooled/median_>5000/tool/edit/step4-5:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
+      n_own: 4
+    pooled/median_5000-10000/tool/agent/step6-9:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 44
-    pooled/median_>5000/tool/edit/step6-9:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 35
-    pooled/median_>5000/tool/edit/step10+:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
-      fallback: 'n<200: pooled over its level-2 parent stratum'
-      n_own: 51
-    pooled/median_>5000/tool/read/step2-3:
-      n: 329
-      ks_lognormal: 0.1791
-      log_mean: 0.26
-      log_sd: 1.0224
-      family: empirical
-      log_q01_05_25_50_75_95_99_999:
-      - -3.14
-      - -2.066
+      - -3.434
+      - -2.747
+      - -0.925
       - 0.0
-      - 0.327
-      - 0.828
-      - 1.585
-      - 1.974
-      - 2.331
-    pooled/median_>5000/tool/read/step4-5:
-      n: 350
-      ks_lognormal: 0.1983
-      log_mean: 0.1229
-      log_sd: 0.8871
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 13
+    pooled/median_5000-10000/tool/agent/step10+:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.0
-      - -1.568
-      - -0.039
-      - 0.148
-      - 0.609
-      - 1.333
-      - 1.76
-      - 2.112
-    pooled/median_>5000/tool/read/step6-9:
-      n: 364
-      ks_lognormal: 0.1428
-      log_mean: 0.0
-      log_sd: 0.7928
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 13
+    pooled/median_5000-10000/tool/exec/step2-3:
+      n: 992
+      ks_lognormal: 0.1862
+      log_mean: -0.3422
+      log_sd: 1.2405
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -2.64
-      - -1.397
-      - -0.264
-      - 0.054
-      - 0.434
-      - 1.178
-      - 1.626
-      - 1.985
-    pooled/median_>5000/tool/read/step10+:
-      n: 1206
-      ks_lognormal: 0.1638
-      log_mean: 0.0793
-      log_sd: 0.9017
+      - -3.271
+      - -3.07
+      - -0.942
+      - 0.063
+      - 0.493
+      - 1.07
+      - 1.479
+      - 1.936
+    pooled/median_5000-10000/tool/exec/step4-5:
+      n: 608
+      ks_lognormal: 0.1832
+      log_mean: -0.2196
+      log_sd: 1.1237
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.629
+      - -2.74
+      - -0.567
+      - 0.007
+      - 0.448
+      - 1.112
+      - 1.457
+      - 1.897
+    pooled/median_5000-10000/tool/exec/step6-9:
+      n: 831
+      ks_lognormal: 0.103
+      log_mean: -0.4718
+      log_sd: 1.0323
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.52
+      - -2.522
+      - -1.008
+      - -0.236
+      - 0.179
+      - 0.873
+      - 1.592
+      - 1.886
+    pooled/median_5000-10000/tool/exec/step10+:
+      n: 672
+      ks_lognormal: 0.0963
+      log_mean: -0.7853
+      log_sd: 1.1312
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.727
+      - -2.744
+      - -1.607
+      - -0.588
+      - 0.085
+      - 0.728
+      - 1.087
+      - 1.607
+    pooled/median_5000-10000/tool/edit/step2-3:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 37
+    pooled/median_5000-10000/tool/edit/step4-5:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 43
+    pooled/median_5000-10000/tool/edit/step6-9:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 25
+    pooled/median_5000-10000/tool/edit/step10+:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 20
+    pooled/median_5000-10000/tool/read/step2-3:
+      n: 251
+      ks_lognormal: 0.1461
+      log_mean: 0.334
+      log_sd: 1.0117
       family: empirical
       log_q01_05_25_50_75_95_99_999:
       - -3.015
-      - -1.678
-      - -0.121
-      - 0.118
-      - 0.559
-      - 1.39
-      - 1.867
-      - 2.272
-      fallback: 'n<200: pooled over its level-1 parent stratum'
-      n_own: 163
-    pooled/median_>5000/tool/other/step2-3:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
+      - -1.676
+      - 0.0
+      - 0.377
+      - 1.0
+      - 1.733
+      - 2.078
+      - 2.34
+    pooled/median_5000-10000/tool/read/step4-5:
+      n: 284
+      ks_lognormal: 0.1578
+      log_mean: 0.2125
+      log_sd: 0.7923
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
+      - -2.329
+      - -1.44
+      - -0.016
+      - 0.209
+      - 0.652
+      - 1.379
+      - 1.779
+      - 2.143
+    pooled/median_5000-10000/tool/read/step6-9:
+      n: 324
+      ks_lognormal: 0.1378
+      log_mean: 0.0193
+      log_sd: 0.7742
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.608
+      - -1.338
+      - -0.259
+      - 0.064
+      - 0.434
+      - 1.192
+      - 1.666
+      - 1.992
+    pooled/median_5000-10000/tool/read/step10+:
+      n: 1001
+      ks_lognormal: 0.1384
+      log_mean: 0.1224
+      log_sd: 0.8647
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.747
+      - -1.56
+      - -0.129
+      - 0.131
+      - 0.58
+      - 1.435
+      - 1.891
+      - 2.275
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 142
+    pooled/median_5000-10000/tool/other/step2-3:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 11
-    pooled/median_>5000/tool/other/step4-5:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
+    pooled/median_5000-10000/tool/other/step4-5:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 5
-    pooled/median_>5000/tool/other/step6-9:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
+    pooled/median_5000-10000/tool/other/step6-9:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 9
-    pooled/median_>5000/tool/other/step10+:
-      n: 17233
-      ks_lognormal: 0.1416
-      log_mean: -0.0577
-      log_sd: 0.9485
+    pooled/median_5000-10000/tool/other/step10+:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.695
-      - -2.045
-      - -0.329
-      - 0.091
-      - 0.482
-      - 1.056
-      - 1.422
-      - 1.917
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
       fallback: 'n<200: pooled over its level-2 parent stratum'
       n_own: 14
-    pooled/median_>5000/tool/none/step2-3:
-      n: 472
-      ks_lognormal: 0.1838
-      log_mean: -0.575
-      log_sd: 1.4619
+    pooled/median_5000-10000/tool/none/step2-3:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -3.73
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 2
+    pooled/median_5000-10000/tool/none/step4-5:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 2
+    pooled/median_5000-10000/tool/none/step6-9:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 4
+    pooled/median_5000-10000/tool/none/step10+:
+      n: 4325
+      ks_lognormal: 0.1463
+      log_mean: -0.3445
+      log_sd: 1.1436
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.434
+      - -2.747
+      - -0.925
+      - 0.0
+      - 0.397
+      - 1.112
+      - 1.675
+      - 2.337
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/user/turn1:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 6
+    pooled/median_10000-20000/user/turn2-4:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 11
+    pooled/median_10000-20000/user/turn5+:
+      n: 2176
+      ks_lognormal: 0.204
+      log_mean: -0.3442
+      log_sd: 1.0888
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.015
+      - -2.759
+      - -0.607
+      - 0.0
+      - 0.296
+      - 0.803
+      - 1.187
+      - 1.611
+      fallback: 'n<200: pooled over its level-4 parent stratum'
+      n_own: 2
+    pooled/median_10000-20000/tool/agent/step2-3:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/agent/step4-5:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/agent/step6-9:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 3
+    pooled/median_10000-20000/tool/agent/step10+:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/exec/step2-3:
+      n: 249
+      ks_lognormal: 0.2369
+      log_mean: -0.4671
+      log_sd: 1.1901
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.794
+      - -3.28
+      - -0.591
+      - -0.028
+      - 0.177
+      - 0.686
+      - 0.988
+      - 1.384
+    pooled/median_10000-20000/tool/exec/step4-5:
+      n: 235
+      ks_lognormal: 0.2072
+      log_mean: -0.1066
+      log_sd: 0.9271
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.987
+      - -2.063
+      - -0.222
+      - 0.086
+      - 0.449
+      - 0.806
+      - 1.078
+      - 1.22
+    pooled/median_10000-20000/tool/exec/step6-9:
+      n: 285
+      ks_lognormal: 0.174
+      log_mean: -0.3407
+      log_sd: 0.945
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.905
+      - -2.203
+      - -0.68
+      - -0.019
+      - 0.193
+      - 0.803
+      - 1.049
+      - 1.441
+    pooled/median_10000-20000/tool/exec/step10+:
+      n: 869
+      ks_lognormal: 0.1925
+      log_mean: -0.3862
+      log_sd: 1.0894
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.008
+      - -2.82
+      - -0.664
+      - 0.0
+      - 0.257
+      - 0.765
+      - 1.02
+      - 1.442
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 100
+    pooled/median_10000-20000/tool/edit/step2-3:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 2
+    pooled/median_10000-20000/tool/edit/step4-5:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 1
+    pooled/median_10000-20000/tool/edit/step6-9:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 4
+    pooled/median_10000-20000/tool/edit/step10+:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 6
+    pooled/median_10000-20000/tool/read/step2-3:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 68
+    pooled/median_10000-20000/tool/read/step4-5:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 57
+    pooled/median_10000-20000/tool/read/step6-9:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 38
+    pooled/median_10000-20000/tool/read/step10+:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 21
+    pooled/median_10000-20000/tool/other/step2-3:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/other/step4-5:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/other/step6-9:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/other/step10+:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/none/step2-3:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/none/step4-5:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/none/step6-9:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_10000-20000/tool/none/step10+:
+      n: 1069
+      ks_lognormal: 0.2051
+      log_mean: -0.3319
+      log_sd: 1.075
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.998
+      - -2.704
+      - -0.584
+      - 0.0
+      - 0.301
+      - 0.803
+      - 1.19
+      - 1.602
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/user/turn1:
+      n: 324
+      ks_lognormal: 0.1405
+      log_mean: -0.2848
+      log_sd: 0.4969
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.977
+      - -0.65
+      - -0.384
+      - 0.176
+      - 0.435
+      - 0.464
+      - 0.477
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 34
+    pooled/median_>20000/user/turn2-4:
+      n: 324
+      ks_lognormal: 0.1405
+      log_mean: -0.2848
+      log_sd: 0.4969
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.977
+      - -0.65
+      - -0.384
+      - 0.176
+      - 0.435
+      - 0.464
+      - 0.477
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 34
+    pooled/median_>20000/user/turn5+:
+      n: 256
+      ks_lognormal: 0.201
+      log_mean: -0.3351
+      log_sd: 0.5329
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -1.422
+      - -0.984
+      - -0.678
+      - -0.557
+      - 0.32
+      - 0.452
+      - 0.468
+      - 0.478
+    pooled/median_>20000/tool/agent/step2-3:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 29
+    pooled/median_>20000/tool/agent/step4-5:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 4
+    pooled/median_>20000/tool/agent/step6-9:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 12
+    pooled/median_>20000/tool/agent/step10+:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 31
+    pooled/median_>20000/tool/exec/step2-3:
+      n: 348
+      ks_lognormal: 0.1323
+      log_mean: -1.5064
+      log_sd: 1.3494
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.98
+      - -2.505
+      - -1.097
+      - -0.472
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 60
+    pooled/median_>20000/tool/exec/step4-5:
+      n: 348
+      ks_lognormal: 0.1323
+      log_mean: -1.5064
+      log_sd: 1.3494
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.98
+      - -2.505
+      - -1.097
+      - -0.472
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 76
+    pooled/median_>20000/tool/exec/step6-9:
+      n: 348
+      ks_lognormal: 0.1323
+      log_mean: -1.5064
+      log_sd: 1.3494
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.98
+      - -2.505
+      - -1.097
+      - -0.472
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 107
+    pooled/median_>20000/tool/exec/step10+:
+      n: 348
+      ks_lognormal: 0.1323
+      log_mean: -1.5064
+      log_sd: 1.3494
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.843
+      - -3.98
+      - -2.505
+      - -1.097
+      - -0.472
+      - 0.172
+      - 0.389
+      - 0.578
+      fallback: 'n<200: pooled over its level-1 parent stratum'
+      n_own: 105
+    pooled/median_>20000/tool/edit/step2-3:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/tool/edit/step4-5:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/tool/edit/step6-9:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 6
+    pooled/median_>20000/tool/edit/step10+:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 25
+    pooled/median_>20000/tool/read/step2-3:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 10
+    pooled/median_>20000/tool/read/step4-5:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 9
+    pooled/median_>20000/tool/read/step6-9:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 2
+    pooled/median_>20000/tool/read/step10+:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/tool/other/step2-3:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/tool/other/step4-5:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/tool/other/step6-9:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/tool/other/step10+:
+      n: 11839
+      ks_lognormal: 0.1241
+      log_mean: 0.0718
+      log_sd: 0.8208
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.737
+      - -0.846
+      - -0.253
+      - 0.194
+      - 0.515
+      - 1.051
+      - 1.38
+      - 1.52
+      fallback: 'n<200: pooled over its level-2 parent stratum'
+      n_own: 0
+    pooled/median_>20000/tool/none/step2-3:
+      n: 470
+      ks_lognormal: 0.1856
+      log_mean: -0.5876
+      log_sd: 1.4519
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -3.731
       - -3.67
       - -0.865
-      - -0.08
+      - -0.081
       - 0.505
-      - 1.045
-      - 1.089
-      - 2.416
-    pooled/median_>5000/tool/none/step4-5:
-      n: 400
-      ks_lognormal: 0.1428
-      log_mean: 0.2232
-      log_sd: 0.7977
+      - 1.029
+      - 1.085
+      - 1.099
+    pooled/median_>20000/tool/none/step4-5:
+      n: 398
+      ks_lognormal: 0.147
+      log_mean: 0.2072
+      log_sd: 0.767
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -0.864
+      - -0.899
       - -0.794
-      - -0.298
-      - 0.286
-      - 0.461
-      - 1.496
-      - 1.537
-      - 3.457
-    pooled/median_>5000/tool/none/step6-9:
-      n: 640
-      ks_lognormal: 0.0867
-      log_mean: 0.2651
-      log_sd: 0.5542
+      - -0.302
+      - 0.278
+      - 0.458
+      - 1.495
+      - 1.528
+      - 1.542
+    pooled/median_>20000/tool/none/step6-9:
+      n: 636
+      ks_lognormal: 0.0891
+      log_mean: 0.2723
+      log_sd: 0.5478
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -0.674
-      - -0.613
-      - -0.165
+      - -0.667
+      - -0.609
+      - -0.156
       - 0.333
-      - 0.614
+      - 0.616
       - 1.386
       - 1.453
       - 1.471
-    pooled/median_>5000/tool/none/step10+:
+    pooled/median_>20000/tool/none/step10+:
       n: 9859
       ks_lognormal: 0.0405
       log_mean: 0.1904
@@ -6934,44 +9672,176 @@ new_tokens:
       - 1.346
       - 1.726
 out_tokens:
-  what: output tokens per call, relative to the session median
+  what: output tokens per call, relative to the session median; by level of that median x last call of its turn or not
   n: 664160
-  lag1_normal_score_corr: 0.1928
+  lag1_normal_score_corr: 0.1824
   strata:
-    not_last_of_turn:
-      n: 585784
-      ks_lognormal: 0.0443
-      log_mean: 0.0129
-      log_sd: 1.1385
-      family: lognormal
-      params:
-        mu: 0.01286
-        sigma: 1.13846
-      note: sampled through its quantile table, truncated at the 0.01% / 99.99% points
-      log_q01_05_25_50_75_95_99_999:
-      - -2.636
-      - -1.86
-      - -0.755
-      - 0.013
-      - 0.781
-      - 1.885
-      - 2.661
-      - 3.531
-    last_of_turn:
-      n: 78376
-      ks_lognormal: 0.083
-      log_mean: 0.0715
-      log_sd: 1.3889
+    median_<100/not_last_of_turn:
+      n: 64633
+      ks_lognormal: 0.1245
+      log_mean: 0.2959
+      log_sd: 1.1887
       family: empirical
       log_q01_05_25_50_75_95_99_999:
-      - -4.053
-      - -2.396
-      - -0.591
-      - 0.04
-      - 0.913
-      - 2.249
-      - 3.249
-      - 4.354
+      - -1.466
+      - -0.934
+      - -0.581
+      - 0.0
+      - 0.987
+      - 2.468
+      - 4.128
+      - 5.729
+    median_<100/last_of_turn:
+      n: 18460
+      ks_lognormal: 0.253
+      log_mean: 0.1399
+      log_sd: 0.882
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -2.362
+      - -0.886
+      - -0.118
+      - 0.0
+      - 0.155
+      - 2.056
+      - 3.659
+      - 5.061
+    median_100-200/not_last_of_turn:
+      n: 160440
+      ks_lognormal: 0.0483
+      log_mean: 0.0118
+      log_sd: 1.1544
+      family: lognormal
+      params:
+        mu: 0.01178
+        sigma: 1.15441
+      note: sampled through its quantile table, truncated at the 0.01% / 99.99% points
+      log_q01_05_25_50_75_95_99_999:
+      - -2.674
+      - -1.887
+      - -0.767
+      - 0.012
+      - 0.79
+      - 1.911
+      - 2.697
+      - 3.579
+    median_100-200/last_of_turn:
+      n: 12077
+      ks_lognormal: 0.0514
+      log_mean: 0.3291
+      log_sd: 1.7082
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.19
+      - -2.67
+      - -0.662
+      - 0.51
+      - 1.552
+      - 2.873
+      - 3.695
+      - 4.36
+    median_200-400/not_last_of_turn:
+      n: 216668
+      ks_lognormal: 0.0508
+      log_mean: -0.0541
+      log_sd: 1.1188
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.182
+      - -1.726
+      - -0.659
+      - -0.019
+      - 0.56
+      - 1.737
+      - 2.657
+      - 3.614
+    median_200-400/last_of_turn:
+      n: 20750
+      ks_lognormal: 0.0725
+      log_mean: 0.2828
+      log_sd: 1.4254
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -4.459
+      - -2.401
+      - -0.396
+      - 0.422
+      - 1.222
+      - 2.331
+      - 3.088
+      - 3.722
+    median_400-1000/not_last_of_turn:
+      n: 125736
+      ks_lognormal: 0.0333
+      log_mean: -0.0038
+      log_sd: 1.1027
+      family: lognormal
+      params:
+        mu: -0.00383
+        sigma: 1.10275
+      note: sampled through its quantile table, truncated at the 0.01% / 99.99% points
+      log_q01_05_25_50_75_95_99_999:
+      - -2.569
+      - -1.818
+      - -0.748
+      - -0.004
+      - 0.74
+      - 1.81
+      - 2.562
+      - 3.404
+    median_400-1000/last_of_turn:
+      n: 24788
+      ks_lognormal: 0.0347
+      log_mean: -0.2677
+      log_sd: 1.4155
+      family: lognormal
+      params:
+        mu: -0.26773
+        sigma: 1.41548
+      note: sampled through its quantile table, truncated at the 0.01% / 99.99% points
+      log_q01_05_25_50_75_95_99_999:
+      - -3.561
+      - -2.596
+      - -1.222
+      - -0.268
+      - 0.687
+      - 2.061
+      - 3.025
+      - 4.106
+    median_>1000/not_last_of_turn:
+      n: 18307
+      ks_lognormal: 0.0228
+      log_mean: -0.0694
+      log_sd: 1.1373
+      family: lognormal
+      params:
+        mu: -0.06937
+        sigma: 1.13727
+      note: sampled through its quantile table, truncated at the 0.01% / 99.99% points
+      log_q01_05_25_50_75_95_99_999:
+      - -2.715
+      - -1.94
+      - -0.836
+      - -0.069
+      - 0.698
+      - 1.801
+      - 2.576
+      - 3.445
+    median_>1000/last_of_turn:
+      n: 2301
+      ks_lognormal: 0.1187
+      log_mean: -0.0796
+      log_sd: 1.4793
+      family: empirical
+      log_q01_05_25_50_75_95_99_999:
+      - -5.551
+      - -3.423
+      - -0.6
+      - 0.147
+      - 0.851
+      - 1.745
+      - 2.186
+      - 2.805
 tool_wait:
   what: idle gap before a call inside a turn, relative to the session median; by category of the tool that ran x level of the session median
   n: 585265
@@ -7866,23 +10736,111 @@ rewrites:
   - 0.0264
   - 0.803
   - 0.9928
-  family: empirical (ratio, keep drawn independently)
+  share_keeping_the_whole_prompt: 0.0
+  share_keeping_under_half: 0.3302
+  corr_ratio_keep: 0.1331
+  new_tokens: prompt - floor(keep x prompt); counts toward the session median
+  rate: per call, by provider x calls bucket x (turn start | inside turn)
+  family: 'empirical: (ratio, keep) pairs resampled jointly, by provider x level of the session''s cacheable_share (up to 50,000 stored per cell)'
+  pairs:
+    anthropic/cacheable_<0.8:
+      n: 60
+      share_keep_under_half: 1.0
+      share_keep_all: 0.0
+    anthropic/cacheable_0.8-0.9:
+      n: 14
+      share_keep_under_half: 0.5
+      share_keep_all: 0.0
+      fallback: 'n<50: the provider''s pairs'
+    anthropic/cacheable_0.9-0.95:
+      n: 56
+      share_keep_under_half: 0.6964
+      share_keep_all: 0.0
+    anthropic/cacheable_>0.95:
+      n: 241
+      share_keep_under_half: 0.7967
+      share_keep_all: 0.0
+    openai/cacheable_<0.8:
+      n: 74
+      share_keep_under_half: 0.3649
+      share_keep_all: 0.0
+    openai/cacheable_0.8-0.9:
+      n: 286
+      share_keep_under_half: 0.4685
+      share_keep_all: 0.0
+    openai/cacheable_0.9-0.95:
+      n: 1095
+      share_keep_under_half: 0.411
+      share_keep_all: 0.0
+    openai/cacheable_>0.95:
+      n: 5963
+      share_keep_under_half: 0.2789
+      share_keep_all: 0.0
+    pooled/cacheable_<0.8:
+      n: 134
+      share_keep_under_half: 0.6493
+      share_keep_all: 0.0
+    pooled/cacheable_0.8-0.9:
+      n: 300
+      share_keep_under_half: 0.47
+      share_keep_all: 0.0
+    pooled/cacheable_0.9-0.95:
+      n: 1151
+      share_keep_under_half: 0.4248
+      share_keep_all: 0.0
+    pooled/cacheable_>0.95:
+      n: 6204
+      share_keep_under_half: 0.299
+      share_keep_all: 0.0
   by_provider:
     anthropic:
-      p_at_turn_start: 0.00594
-      p_inside_turn: 0.00054
-      n_events: 371
-      n_calls: 300126
+      calls<20:
+        p_at_turn_start: 0.01788
+        p_inside_turn: 0.00019
+        n_events: 16
+        n_calls: 21588
+      calls_20-99:
+        p_at_turn_start: 0.01987
+        p_inside_turn: 0.0003
+        n_events: 89
+        n_calls: 60143
+      calls>=100:
+        p_at_turn_start: 0.00424
+        p_inside_turn: 0.00066
+        n_events: 266
+        n_calls: 218395
     openai:
-      p_at_turn_start: 0.1972
-      p_inside_turn: 0.00295
-      n_events: 7418
-      n_calls: 357269
+      calls<20:
+        p_at_turn_start: 0.06059
+        p_inside_turn: 0.00292
+        n_events: 124
+        n_calls: 9537
+      calls_20-99:
+        p_at_turn_start: 0.15302
+        p_inside_turn: 0.00256
+        n_events: 1134
+        n_calls: 42386
+      calls>=100:
+        p_at_turn_start: 0.21898
+        p_inside_turn: 0.003
+        n_events: 6160
+        n_calls: 305346
     pooled:
-      p_at_turn_start: 0.09386
-      p_inside_turn: 0.00187
-      n_events: 7789
-      n_calls: 657395
+      calls<20:
+        p_at_turn_start: 0.04833
+        p_inside_turn: 0.00094
+        n_events: 140
+        n_calls: 31125
+      calls_20-99:
+        p_at_turn_start: 0.10681
+        p_inside_turn: 0.00117
+        n_events: 1223
+        n_calls: 102529
+      calls>=100:
+        p_at_turn_start: 0.09336
+        p_inside_turn: 0.00207
+        n_events: 6426
+        n_calls: 523741
 compaction:
   heuristic: prompt < 0.5 x previous prompt and previous prompt >= 20000 (phi)
   utilization: u = prompt / W_ref

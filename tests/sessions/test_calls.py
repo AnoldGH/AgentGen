@@ -182,3 +182,50 @@ def test_yaml_record(model, tmp_path):
     st = rec["new_tokens"]["strata"]
     assert all(v["family"] in ("lognormal", "empirical", "const") and "n" in v for v in st.values())
     assert rec["compaction"]["n_events"] > 0 and "hazard" in rec["compaction"]["strata"]["anthropic/standard"]
+
+
+def make_rewrite_frame(n_sessions=150, seed=3):
+    """Copilot-like sessions: a quarter of the calls trim the prompt by ~1% and reuse all of it
+    (zero new tokens), so rewrites sit BELOW the session median. No provider, no compaction."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for s in range(n_sessions):
+        n = int(rng.integers(8, 60))
+        med = float(np.exp(rng.normal(6.8, 0.4)))
+        prompt, t = int(rng.integers(8000, 20000)), 0.0
+        for k in range(n):
+            new = prompt
+            if k:
+                if rng.random() < 0.25:
+                    prompt, new = int(prompt * rng.uniform(0.98, 0.999)), 0
+                else:
+                    new = int(med * np.exp(rng.normal(0, 0.8)))
+                    prompt += new
+                t += 3.0
+            rows.append(dict(source="toy", client_id=None, session_id=f"r{s:03d}", parent_session_id=None, req_idx=k,
+                             turn_idx=k // 6, kind="user" if k % 6 == 0 else "tool_result", t_abs=None, t_rel=t,
+                             in_tokens=prompt, new_tokens=new, cached_tokens_reported=None, out_tokens=100,
+                             hash_ids=None, block_size=None, gap_before_s=None if k == 0 else 2.0,
+                             tool_names=["Read"] if k % 6 != 5 and k != n - 1 else None, tool_latency_s=None,
+                             is_error=None, latency_s=1.0, model="Model A"))
+    return pd.DataFrame(rows)
+
+
+def test_rewrites_below_the_median():
+    """Rewrites that keep the whole prompt are part of the new-token distribution: their zeros are
+    generated, the appends are not squeezed, and the session median is still realized."""
+    train = make_rewrite_frame()
+    m = fit_calls(train)
+    f = m.train_features
+    assert f["provider"].isna().all()                      # the pooled (unknown provider) tables are used
+    ss, g = _regen(m, f)
+    e = np.abs(g["new_tokens_med"] - f["new_tokens_med"]).dropna()
+    assert (e <= TOLERANCE["new_tokens_med"]).mean() >= 0.97
+    d = phi.prep(train)
+    real = d["new_tokens"].to_numpy(float)[~d["first"].to_numpy()]
+    gd = phi.prep(to_unified(ss))
+    gen = gd["new_tokens"].to_numpy(float)[~gd["first"].to_numpy()]
+    assert abs((real == 0).mean() - (gen == 0).mean()) < 0.04 and (real == 0).mean() > 0.2
+    assert phi.w1(real, gen) < 0.08
+    shrink = lambda x: float((np.diff(x["in_tokens"].to_numpy(float))[~x["first"].to_numpy()[1:]] < 0).mean())
+    assert abs(shrink(d) - shrink(gd)) < 0.03
