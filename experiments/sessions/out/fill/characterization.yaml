@@ -1,0 +1,28 @@
+calls: 98827
+trie_violations: 0
+calls_with_shared_prefix: 89389
+pure_chain_sessions_roots: 0.010178117048346057
+pure_chain_sessions_children: 0.5112160566706021
+child_first_main_shared_with:
+  sibling: 0.8697701826753094
+  nothing: 0.10076605774896877
+  parent: 0.02946375957572186
+child_first_main_sibling_blocks_median: 465.0
+child_first_main_sibling_share_median: 0.9229323308270677
+child_parent_blocks_median: 46.5
+first_call_blocks_median_root: 7.0
+first_call_is_side_root: 0.7430025445292621
+hit_unbounded_session_scope: 0.9791717764448619
+hit_unbounded_root_scope: 0.983087895071455
+hit_unbounded_children_session_scope: 0.9394357885233245
+hit_unbounded_children_root_scope: 0.9610233271276907
+partial_lost_blocks_q:
+  '0.25': 1.0
+  '0.5': 5.0
+  '0.75': 9.0
+  '0.95': 2708.5499999999915
+main_call_after_side:
+  calls: 3638
+  real_hit_share: 0.8674520937801933
+  sim_hit_share: 0.036266961739550053
+  lost_pct_of_all_blocks: 1.1545739622463866
