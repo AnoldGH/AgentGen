@@ -61,11 +61,12 @@ def load(source: str = "tracelab") -> pd.DataFrame:
 
 def split_developers(df: pd.DataFrame, seed: int, frac_train: float = TRAIN_FRAC):
     """70/30 split by developer; identical to ``experiments.s3.ladder.split_users``."""
-    users = np.array(sorted(df["client_id"].unique()))
+    col = "client_id" if df["client_id"].notna().any() else "session_id"  # no developer ids: split by session
+    users = np.array(sorted(df[col].dropna().unique()))
     rng = np.random.default_rng(seed)
     rng.shuffle(users)
     k = int(round(frac_train * len(users)))
-    m = df["client_id"].isin(set(users[:k]))
+    m = df[col].isin(set(users[:k]))
     return df[m].copy(), df[~m].copy()
 
 
@@ -140,7 +141,7 @@ def _key(source: str, splits, seeds) -> str:
 
 
 def anchors(df, source="tracelab", splits=SPLITS, seeds=SEEDS, use_cache=True, log=print) -> pd.DataFrame:
-    d = OUT / "_anchors"
+    d = OUT / ("_anchors" if source == "tracelab" else f"_anchors_{source}")
     key = _key(source, splits, seeds)
     if use_cache and (d / "metrics.csv").exists() and (d / "key.txt").exists() \
             and (d / "key.txt").read_text().strip() == key:
@@ -176,7 +177,7 @@ def evaluate(name: str, source="tracelab", splits=SPLITS, seeds=SEEDS, use_cache
     wide = anc.pivot_table(index=["split", "seed", "metric"], columns="variant", values="value").reset_index()
     m = own.merge(wide, on=["split", "seed", "metric"], how="left")
     m.insert(4, "level", m["metric"].map(phi.METRICS))
-    out = OUT / name
+    out = OUT / (name if source == "tracelab" else f"{name}@{source}")
     out.mkdir(parents=True, exist_ok=True)
     m[["variant", "split", "seed", "metric", "level", "value", *ANCHORS]].to_csv(out / "metrics.csv", index=False)
     table = phi.summary_table(long, name)
