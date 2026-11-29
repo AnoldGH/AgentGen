@@ -274,11 +274,124 @@ def test_harness(syn, tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "_key", lambda *a: "k")
     m, table = ev.evaluate("_test_sessions", splits=(0, 1), seeds=(0,), log=lambda *a: None)
     VARIANTS.pop("_test_sessions")
-    assert (tmp_path / "_test_sessions" / "metrics.csv").exists() and (tmp_path / "_anchors" / "metrics.csv").exists()
+    out = ev.out_dir("_test_sessions", "tracelab", (0, 1), (0,))
+    assert out.name == "_test_sessions__2x1" and ev.out_dir("x", "weka_full").name == "x@weka_full"
+    assert (out / "metrics.csv").exists() and (tmp_path / "_anchors" / "metrics.csv").exists()
     assert len(m) == 2 * len(phi.METRICS) and {"value", "floor", "replay", "bad"} <= set(m.columns)
     assert table.loc["hit_unbounded", "verdict"].startswith("good") and table.loc["novelty_median_ratio", "verdict"] == "memorizing"
     np.testing.assert_allclose(table.loc["c_prompt", "_test_sessions"], table.loc["c_prompt", "replay"])
     b, tb = ev.evaluate("bad", splits=(0, 1), seeds=(0,), log=lambda *a: None)
     assert tb.loc["hit_unbounded", "verdict"] == "bad" and tb.loc["lag1_prompt", "verdict"] == "bad"
-    t, verdict = ev.compare("bad", "_test_sessions", target="hit_unbounded", log=lambda *a: None)
+    t, verdict = ev.compare("bad__2x1", "_test_sessions__2x1", target="hit_unbounded", log=lambda *a: None)
     assert t.loc["hit_unbounded", "change"] == "improved"
+    # the anchor cache grows by (split, seed): a larger run computes only what is missing
+    calls = []
+    real_run = ev.run
+    monkeypatch.setattr(ev, "run", lambda names, df, splits, seeds, log=print: calls.append((tuple(splits), tuple(seeds)))
+                        or real_run(names, df, splits, seeds, log))
+    a = ev.anchors(syn, splits=(0, 1, 2), seeds=(0, 1), log=lambda *a: None)
+    assert calls == [((0,), (1,)), ((1,), (1,)), ((2,), (0, 1))]
+    assert set(zip(a["split"], a["seed"])) == {(i, j) for i in range(3) for j in range(2)}
+    a1 = ev.anchors(syn, splits=(0, 1), seeds=(0,), log=lambda *a: None)
+    assert len(calls) == 3 and set(zip(a1["split"], a1["seed"])) == {(0, 0), (1, 0)}
+
+
+def _tree(tag, shared):
+    """A root with two overlapping children whose prompts start with the same ``shared`` blocks."""
+    root = session(tag, [640, 1280, 1920], ["unknown"] * 3, [0, 10.0, 60.0], [1.0, 1.0, 1.0], turn=False)
+    c1 = session(tag + "/c1", [640, 960], ["subagent", "unknown"], [0, 1.0], [2.0, 20.0], parent=tag, root_off=12.0, turn=False)
+    c2 = session(tag + "/c2", [640, 1280], ["subagent", "unknown"], [0, 1.0], [2.0, 2.0], parent=tag, root_off=20.0, turn=False)
+    df = frame(root + c1 + c2)
+    base = abs(hash(tag)) % 1000 * 1000
+    ids = {tag: [list(range(10)), list(range(20)), list(range(30))],
+           tag + "/c1": [shared + [100, 101, 102, 103, 104], shared + [100, 101, 102, 103, 104] + list(range(110, 115))],
+           tag + "/c2": [shared + [200, 201, 202, 203, 204], shared + [200, 201, 202, 203, 204] + list(range(210, 220))]}
+    df["hash_ids"] = [np.array(ids[s][i]) + base for s, i in zip(df["session_id"], df["req_idx"])]
+    df["block_size"] = 64
+    return df
+
+
+def test_root_scope_and_block_footprint(syn):
+    from agentgen import cachesim as cs
+    shared = [50, 51, 52, 53, 54]
+    df = pd.concat([_tree("r1", shared), _tree("r2", shared)], ignore_index=True)
+    d = phi.prep(df)
+    P = phi.root_scope_pass(d)
+    for key, kw in (("unbounded", dict(mode="infinite")), ("ttl1", dict(mode="ttl", ttl_s=60.0)),
+                    ("ttl5", dict(mode="ttl", ttl_s=300.0)), ("ttl60", dict(mode="ttl", ttl_s=3600.0))):
+        np.testing.assert_array_equal(P[key], cs.simulate(d, scope="root", **kw)["hit_tokens"].to_numpy(), err_msg=key)
+    S = phi.summarize(df)
+    sc = S["scalars"]
+    assert S["engine"] == "cachesim" and sc["has_parents"]
+    # the second child finds its sibling's 5 shared blocks: only the root scope sees that
+    assert sc["hit_root_unbounded"] == pytest.approx(sc["hit_unbounded"] + 2 * 5 * 64 / df["in_tokens"].sum())
+    assert sc["hit_root_children"] > 0 and sc["hit_root_ttl5"] <= sc["hit_root_unbounded"]
+    # distinct blocks: r1 has 30 + 10 + 15 + 5 shared = 60; each lives from its first request to the root's end
+    assert len(S["roots"]) == 2 and (S["roots"]["inflight_peak"] == 2).all()
+    T_end = 12.0 + 2.0 + 1.0 + 20.0
+    r1 = d[d["session_id"].str.startswith("r1")]
+    assert S["roots"]["kv_blocks_session"].iloc[0] < r1["blocks"].sum() * T_end
+    assert sc["sibling_call_share"] == pytest.approx(2 / 4) and 0 <= sc["parent_busy_share"] <= 1
+    # logical chains: the closed form equals the id pass on the ids cachesim would synthesize
+    sub = syn[syn["session_id"].isin(syn["session_id"].unique()[:40])].copy()
+    sub["latency_s"] = 2.0
+    sub = to_unified(from_unified(sub, features=False))
+    a = phi.kv_blocks(phi.prep(sub))
+    b = phi.root_scope_pass(phi.prep(cs.synthesize_hash_ids(sub)))
+    np.testing.assert_allclose(a[0], b["kv_ttl"])
+    np.testing.assert_allclose(a[1], b["kv_session"])
+    np.testing.assert_allclose(phi.cache_hits(phi.prep(sub), "closed", lru=False)["ttl5"], b["ttl5"])
+    # compare: identical sets give 0 on every new metric; a set without parent links is charged, not n/a
+    e = phi.compare(df, df)
+    new = ["hit_root_unbounded", "hit_root_ttl5", "hit_root_children", "kv_blocks_ttl5", "kv_blocks_session",
+           "fanout_children_root", "fanout_sibling_call_share", "fanout_parent_busy_share", "fanout_inflight_peak"]
+    assert all(e[m] == 0 for m in new), {m: e[m] for m in new}
+    flat = df[df["parent_session_id"].isna()].drop(columns=["hash_ids", "block_size"])
+    e = phi.compare(df, flat)
+    assert e["fanout_spawn_share"] == 1.0 and e["fanout_sibling_call_share"] == pytest.approx(0.5)
+    assert e["fanout_children"] == pytest.approx(np.log10(3)) and e["fanout_children_root"] == pytest.approx(np.log10(3))
+    assert e["hit_root_unbounded"] > 0 and np.isnan(e["hit_root_children"]) and e["kv_blocks_ttl5"] > 0
+    assert np.isnan(phi.compare(flat, flat)["hit_root_unbounded"])  # reference without parent links: n/a
+
+
+def test_call_structure(toy, syn):
+    from agentgen.sessions import fill
+    S = phi.summarize(toy)
+    sc = S["scalars"]
+    # session a: 30000, 31000, 33000, 9000 (compaction), 9500; session b: 640, 1280
+    assert sc["rewrite_share"] == 0 and sc["zero_new_share"] == 0 and sc["side_call_share"] == 0
+    assert S["calls"]["precompact_prompt"].tolist() == [33000.0]
+    assert S["feats"].set_index("session_id")["max_prompt"].to_dict() == {"a": 33000.0, "b": 1280.0}
+    rows = session("s", [40000, 40000, 30000, 31000, 500, 32000], ["user"] + ["tool_result"] * 5,
+                   [0, 1, 1, 1, 1, 1], [1.0] * 6)
+    S = phi.summarize(frame(rows))
+    sc = S["scalars"]
+    assert sc["zero_new_share"] == pytest.approx(1 / 5)      # the repeated 40000
+    assert sc["rewrite_share"] == pytest.approx(1 / 5)       # 30000; the drop to 500 is flagged as a compaction
+    assert sc["side_call_share"] == pytest.approx(1 / 6) and sc["rewrite_miss_share"] > 0
+    d = phi.prep(syn)
+    side = d["blocks"].to_numpy() < np.minimum(phi.SIDE_TOKENS / 64, 0.25 * d.groupby("_s")["blocks"].transform("max").to_numpy())
+    assert phi.SIDE_TOKENS == fill.SIDE_TOKENS
+    for _, g in list(d.groupby("_s"))[:50]:
+        assert np.array_equal(fill.call_types(g["blocks"].to_numpy()) == fill.SIDE, side[g.index])
+    sc = phi.summarize(syn, lru=False)["scalars"]
+    assert -1 <= sc["lag1_resid_new"] <= 1 and -1 <= sc["lag1_resid_tool_wait"] <= 1
+    e = phi.compare(syn, syn, lru=False)
+    for m in ("f_max_prompt", "c_precompact_prompt", "lag1_resid_new", "lag1_resid_tool_wait", "rewrite_share",
+              "rewrite_miss_share", "zero_new_share", "side_call_share", "kv_blocks_ttl5", "kv_blocks_session"):
+        assert e[m] == 0, m
+    assert np.isnan(e["fanout_inflight_peak"]) and np.isnan(e["hit_root_ttl5"])
+
+
+def test_root_split_and_bad_anchor_without_turns():
+    from experiments.sessions import evaluate as ev
+    df = pd.concat([_tree(f"r{i}", [50, 51, 52, 53, 54]) for i in range(10)], ignore_index=True)
+    df["turn_idx"] = None
+    tr, te = ev.split_developers(df, 0)
+    assert ev.split_unit(df)[0] == "root sessions" and ev.root_ids(tr).nunique() == 7 and ev.root_ids(te).nunique() == 3
+    assert not set(ev.root_ids(tr)) & set(ev.root_ids(te)) and len(tr) + len(te) == len(df)
+    assert tr["session_id"].nunique() == 21          # children follow their root
+    bad = phi.anchor_bad(tr, 5, 0)
+    assert bad["turn_idx"].isna().all() and np.isnan(phi.session_features(bad)["turns"]).all()
+    rep = phi.anchor_replay(tr, 4, 0)
+    assert rep["parent_session_id"].notna().sum() == 4 * 4 and ev.root_ids(rep).nunique() == 4

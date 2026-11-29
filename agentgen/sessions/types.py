@@ -53,7 +53,10 @@ class Call:
     in_tokens: int            # full prompt length
     new_tokens: int           # tokens appended since the previous call of this session
     out_tokens: int
-    hash_ids: list[int] | None  # 64-token blocks (any int sequence; numpy arrays are kept as they are)
+    hash_ids: list[int] | None  # 64-token blocks, numbered per ROOT session: a root and its subagent children
+    #                             share one id namespace (fill: namespace << 32), so equal ids inside a root tree
+    #                             mean shared content; ids never collide across roots unless shared on request.
+    #                             Any int sequence (numpy arrays are kept as they are).
     tool_category: str | None  # dominant category of the tools invoked by this call's response
     spawns: list[str] = field(default_factory=list)  # ids of child sessions started by this call's response
     compaction: bool = False  # this call follows a compaction

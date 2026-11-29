@@ -24,6 +24,32 @@ Conventions (shared by features and metrics; real and synthetic go through the s
   rows only; novelty replaces NaN by the training mean of the transformed feature and adds a 0/1
   missing-indicator dimension per feature that has NaN in training.
 
+Second metric set (added after W2-W5; names in ``METRICS``, nothing above was redefined)
+-------------------------------------------------------------------------------------
+* ROOT SCOPE. Hash ids are numbered per ROOT session: a root and its subagent children share one
+  namespace, and siblings share prefix blocks. ``hit_root_*`` simulate one cache per root
+  (``root_scope_pass``: one pass over the ids gives unbounded and every TTL; tests check it
+  against ``cachesim.simulate(scope="root")``). A frame without hash ids has per-session
+  logical chains, for which root scope equals session scope, so the closed form is used. The
+  metrics are reported only when the REFERENCE set has parent links.
+* KV FOOTPRINT FROM BLOCKS. ``kv_blocks_ttl5`` / ``kv_blocks_session`` count DISTINCT resident
+  blocks over time per root, from hash ids when every row has them, else from the logical chain
+  (``kv_blocks``). Unlike ``kv_ttl5`` / ``kv_session`` (sizes of the live chain per session) they
+  see blocks shared between sessions of a root, side calls with their own prefix, and blocks
+  orphaned by a rewrite or compaction. TTL version: a block is resident while a request that
+  holds it runs and for min(time to its next touch, 5 min) after each touch. Session version:
+  from the start of the first request that holds it to the end of the root's last request.
+* CALL STRUCTURE (sizes only, so every source has it). A REWRITE is a non-first call whose prompt
+  is shorter than the previous one without being flagged as a compaction. A ZERO-NEW call is a
+  non-first call with no logical new tokens. A SIDE call (``fill.call_types``) has a prompt under
+  min(``SIDE_TOKENS``, a quarter of the session's largest prompt). Residuals for the lag-1
+  metrics are log10(1+x) minus log10(1+session median): new tokens over consecutive non-first
+  calls, tool wait over consecutive calls inside a turn.
+* FAN-OUT, when the reference set has parent links (Weka). A synthetic set without any parent
+  link is charged as "no session spawns" (share 0, zero children) instead of NaN. Sibling and
+  parent overlap come from ``fanout.extract``; peak in-flight requests per root is an interval
+  sweep of [start, start + latency) over ALL rows of the root (STATUS.md, weka_full).
+
 Feature vector x_s: ``FEATURES`` (order fixed)
 ----------------------------------------------
 turns              number of turns (NaN without turn information)
@@ -88,7 +114,7 @@ FEATURES = ["turns", "calls", "duration_s", "new_tokens_med", "first_prompt", "o
             "max_live_children", "cacheable_share", "provider"]
 LINEAR_FEATURES = {*TOOL_SHARE, "cacheable_share"}      # shares in [0, 1]: compared on a linear scale
 EXTRA = ["client_id", "parent_session_id", "calls_per_turn", "tokens_per_turn", "total_tokens",
-         "kv_ttl5", "kv_session"]
+         "kv_ttl5", "kv_session", "max_prompt"]
 JOINT = ["turns", "calls", "tokens_per_turn"]
 PROVIDER_CODES = {"anthropic": 0, "openai": 1}
 PROVIDER_NAMES = {v: k for k, v in PROVIDER_CODES.items()}
@@ -102,6 +128,7 @@ LRU_CAPACITY_TOKENS = 2e6
 LRU_SESSIONS = 1500
 LRU_REPS = 3
 KV_TTL_S = 300.0
+SIDE_TOKENS = 8000            # = fill.SIDE_TOKENS (fill imports types, which imports this module)
 
 _NUM = ["req_idx", "turn_idx", "t_abs", "t_rel", "in_tokens", "new_tokens", "cached_tokens_reported",
         "out_tokens", "gap_before_s", "latency_s", "t_root_rel"]
@@ -186,6 +213,7 @@ def prep(df) -> pd.DataFrame:
     nb = np.ceil(inn / BLOCK)
     rb = np.minimum(np.floor(np.minimum(d["prefix"].to_numpy(float), prev_in) / BLOCK), nb)
     d["blocks"] = nb
+    d["reuse_blocks"] = np.where(first, 0.0, rb)
     d["reuse_tok"] = np.where(first, 0.0, np.minimum(rb * BLOCK, inn))
     lat = np.nan_to_num(d["latency_s"].to_numpy(float), nan=0.0).clip(min=0)
     t = d["t_rel"].to_numpy(float)
@@ -228,7 +256,7 @@ def _gmedian(values: np.ndarray, mask: np.ndarray, codes: np.ndarray, n: int) ->
 
 # ----------------------------------------------------------------------------- features
 def session_features(df, extra: bool = False, engine: str = "auto",
-                     prepared: pd.DataFrame | None = None) -> pd.DataFrame:
+                     prepared: pd.DataFrame | None = None, _unbounded=None) -> pd.DataFrame:
     """One row per session: ``session_id`` + ``FEATURES`` (+ ``EXTRA`` when ``extra=True``).
 
     Rows are ordered by session_id. ``engine`` only affects ``cacheable_share`` (see module
@@ -237,7 +265,7 @@ def session_features(df, extra: bool = False, engine: str = "auto",
     blocks_k * (latency_k + min(idle before k+1, 5 min)), with a 5-min tail after the last call;
     kv_session = the same without the cap and without a tail (blocks held from each call's start
     to the next call's start). Only the live chain is counted (blocks orphaned by a compaction
-    are not).
+    are not). max_prompt = largest in_tokens of the session.
     """
     d = prep(df) if prepared is None else prepared
     if engine == "auto":
@@ -277,7 +305,10 @@ def session_features(df, extra: bool = False, engine: str = "auto",
         f[f"tool_share_{c}"] = np.where(ntool > 0, k / np.maximum(ntool, 1), np.nan)
     f["compactions"] = np.bincount(code, weights=d["compaction"].to_numpy(float), minlength=ns)
     f["children"], f["max_live_children"] = _fanout(d, starts, f["session_id"].to_numpy(), f["duration_s"].to_numpy())
-    hits = _cachesim(d, mode="infinite", scope="session") if engine == "cachesim" else d["reuse_tok"].to_numpy(float)
+    if _unbounded is not None:
+        hits = _unbounded
+    else:
+        hits = _cachesim(d, mode="infinite", scope="session") if engine == "cachesim" else d["reuse_tok"].to_numpy(float)
     tok_in = np.bincount(code, weights=inn, minlength=ns)
     f["cacheable_share"] = np.bincount(code, weights=np.nan_to_num(hits), minlength=ns) / np.maximum(tok_in, 1)
     f["provider"] = _provider(d, starts)
@@ -297,6 +328,7 @@ def session_features(df, extra: bool = False, engine: str = "auto",
         hold = lat + np.where(last, KV_TTL_S, np.minimum(idle_next, KV_TTL_S))
         f["kv_ttl5"] = np.bincount(code, weights=nb * hold, minlength=ns)
         f["kv_session"] = np.bincount(code, weights=nb * (lat + idle_next), minlength=ns)
+        f["max_prompt"] = np.maximum.reduceat(inn, starts)
     return f
 
 
@@ -589,6 +621,166 @@ def novelty(train_feats: pd.DataFrame, synth_feats: pd.DataFrame, heldout_feats:
     return out
 
 
+# ------------------------------------------------- root scope, block footprint, structure
+def _root_codes(d: pd.DataFrame):
+    """(dense root code per row, is-child flag per row). Root = parent_session_id if set, else session_id."""
+    sid = d["session_id"].to_numpy()
+    par = d["parent_session_id"].to_numpy() if "parent_session_id" in d else np.full(len(d), None, dtype=object)
+    child = np.array([p is not None and p == p for p in par], dtype=bool)
+    root = np.where(child, par, sid)
+    return pd.factorize(root)[0], child
+
+
+def _root_clock(d: pd.DataFrame) -> np.ndarray:
+    """Request start on the root's clock: t_root_rel when every row has it, else t_rel (cachesim's rule)."""
+    if "t_root_rel" in d:
+        t = d["t_root_rel"].to_numpy(float)
+        if len(t) and not np.isnan(t).any():
+            return t
+    return d["t_rel"].to_numpy(float)
+
+
+def root_scope_pass(d: pd.DataFrame, kv_ttl_s: float = KV_TTL_S) -> dict:
+    """One pass over the hash ids with one cache per root. ``d`` = ``prep`` output with hash_ids on every row.
+
+    Returns per-call hit tokens for "unbounded" and "ttl<m>" (identical to
+    ``cachesim.simulate(scope="root", refresh="end")``: prefix semantics, a block's age is the
+    lookup time minus the END of the last request that held it) and the per-root footprints
+    ``kv_ttl`` / ``kv_session`` in block-seconds (index = root code of ``_root_codes``).
+    """
+    n = len(d)
+    rc, _ = _root_codes(d)
+    t = _root_clock(d)
+    lat = d["_lat"].to_numpy(float)
+    end = t + lat
+    hv = d["hash_ids"].to_numpy()
+    sc = d["_s"].to_numpy()
+    req = d["req_idx"].to_numpy()
+    inn = d["in_tokens"].to_numpy(float)
+    bs = d["block_size"].to_numpy(float) if "block_size" in d else np.full(n, float(BLOCK))
+    bs = np.where(np.isnan(bs), float(BLOCK), bs)
+    ttls = [60.0 * m for m in TTLS_MIN]
+    hit = np.zeros((1 + len(ttls), n))
+    nroot = int(rc.max()) + 1 if n else 0
+    kv_ttl, kv_ses = np.zeros(nroot), np.zeros(nroot)
+    for g, idx in pd.Series(np.arange(n)).groupby(rc, sort=False).indices.items():
+        idx = np.asarray(idx)
+        ts = pd.Series(t[idx]).groupby(sc[idx]).cummax().to_numpy()
+        idx = idx[np.lexsort((req[idx], sc[idx], ts))]  # time order in the root, req order in a session
+        raw = [np.asarray(hv[i], dtype=np.int64) for i in idx]
+        lens = np.array([len(x) for x in raw])
+        if lens.sum() == 0:
+            continue
+        inv, uniq = pd.factorize(np.concatenate(raw))
+        offs = np.concatenate([[0], np.cumsum(lens)])
+        nk = len(uniq)
+        last = np.full(nk, -np.inf)
+        acc = np.zeros(nk)
+        born = np.full(nk, np.nan)
+        for j, i in enumerate(idx):
+            ids = inv[offs[j]:offs[j + 1]]
+            nb = len(ids)
+            if nb == 0:
+                continue
+            lv = last[ids]
+            seen = lv > -np.inf
+            h0 = nb if seen.all() else int(np.argmin(seen))
+            hit[0, i] = h0
+            if h0:
+                age = t[i] - lv
+                for k, ttl in enumerate(ttls):
+                    ok = age <= ttl
+                    hit[k + 1, i] = nb if ok.all() else int(np.argmin(ok))
+            # residency: the running request, then min(time to the next touch, ttl) after every touch
+            with np.errstate(invalid="ignore"):
+                acc[ids] = acc[ids] + np.where(seen, np.minimum(np.maximum(end[i] - lv, 0.0), kv_ttl_s), lat[i])
+            born[ids[~seen]] = t[i]
+            last[ids] = np.maximum(lv, end[i])
+        kv_ttl[g] = acc.sum() + kv_ttl_s * nk
+        kv_ses[g] = np.nansum(end[idx].max() - born)
+    out = {"unbounded": np.minimum(hit[0] * bs, inn), "kv_ttl": kv_ttl, "kv_session": kv_ses}
+    for k, m in enumerate(TTLS_MIN):
+        out[f"ttl{m}"] = np.minimum(hit[k + 1] * bs, inn)
+    return out
+
+
+def kv_blocks(d: pd.DataFrame, kv_ttl_s: float = KV_TTL_S) -> tuple:
+    """Per-root footprints (kv_ttl, kv_session) of the LOGICAL chain, in block-seconds.
+
+    Same definition as ``root_scope_pass`` applied to the ids ``cachesim`` would synthesize
+    (tests check the identity): call k keeps ``reuse_blocks`` of the previous call's chain and
+    adds fresh blocks; blocks it drops stay resident for the TTL (TTL version) or to the end of
+    the root (session version).
+    """
+    rc, _ = _root_codes(d)
+    nroot = int(rc.max()) + 1 if len(d) else 0
+    first = d["first"].to_numpy()
+    t = _root_clock(d)
+    lat = d["_lat"].to_numpy(float)
+    end = t + lat
+    rb = d["reuse_blocks"].to_numpy(float)
+    fresh = d["blocks"].to_numpy(float) - rb
+    since = np.where(first, 0.0, np.minimum(np.maximum(end - np.roll(end, 1), 0.0), kv_ttl_s))
+    kv_ttl = np.bincount(rc, weights=rb * since + fresh * lat + kv_ttl_s * fresh, minlength=nroot)
+    t_end = np.full(nroot, -np.inf)
+    np.maximum.at(t_end, rc, end)
+    kv_ses = np.bincount(rc, weights=fresh * (t_end[rc] - t), minlength=nroot)
+    return kv_ttl, kv_ses
+
+
+def _structure(d: pd.DataFrame, f: pd.DataFrame, unbounded: np.ndarray) -> tuple:
+    """Call-level structure: (scalars, pre-compaction prompt sizes). See module docstring."""
+    first = d["first"].to_numpy()
+    nf = ~first
+    code = d["_s"].to_numpy()
+    inn = d["in_tokens"].to_numpy(float)
+    new = d["new_tokens"].to_numpy(float)
+    comp = d["compaction"].to_numpy(bool) & nf
+    prev_in = np.roll(inn, 1)
+    rewrite = nf & (inn < prev_in) & ~comp
+    n_nf = max(int(nf.sum()), 1)
+    miss = np.maximum(inn - np.nan_to_num(unbounded), 0.0)
+    sc = {"rewrite_share": float(rewrite.sum() / n_nf), "zero_new_share": float((nf & (new <= 0)).sum() / n_nf),
+          "rewrite_miss_share": float(miss[rewrite].sum() / max(miss.sum(), 1.0))}
+    nb = d["blocks"].to_numpy(float)
+    starts = np.flatnonzero(first)
+    if len(d):
+        side = nb < np.minimum(SIDE_TOKENS / BLOCK, 0.25 * np.maximum.reduceat(nb, starts)[code])
+        sc["side_call_share"] = float(side.mean())
+    else:
+        sc["side_call_share"] = np.nan
+    prev_nf = np.roll(nf, 1)
+    med = f["new_tokens_med"].to_numpy(float)[code] if len(d) else new
+    r = _log(new) - _log(med)
+    m = nf & prev_nf & ~np.isnan(r) & ~np.isnan(np.roll(r, 1))
+    sc["lag1_resid_new"] = _corr(np.roll(r, 1)[m], r[m])
+    tw = ~d["turn_start"].to_numpy(bool) & d["turn_known"].to_numpy(bool)
+    med = f["tool_wait_med_s"].to_numpy(float)[code] if len(d) else new
+    r = _log(d["gap"].to_numpy(float)) - _log(med)
+    m = tw & np.roll(tw, 1) & ~np.isnan(r) & ~np.isnan(np.roll(r, 1))
+    sc["lag1_resid_tool_wait"] = _corr(np.roll(r, 1)[m], r[m])
+    return sc, prev_in[comp]
+
+
+def _fanout_extra(d: pd.DataFrame, rc: np.ndarray) -> tuple:
+    """(scalars, peak in-flight requests per root). NaN / None without parent links or a root clock."""
+    nan = {"sibling_call_share": np.nan, "parent_busy_share": np.nan}
+    if "parent_session_id" not in d or "t_root_rel" not in d or not d["parent_session_id"].notna().any() \
+            or d["t_root_rel"].isna().any():
+        return nan, None
+    from . import fanout
+    t = fanout.extract(d.assign(latency_s=d["_lat"]))
+    C, R = t.children, t.roots
+    sc = {"sibling_call_share": float(C["sib_calls"].sum() / max(C["calls"].sum(), 1)) if len(C) else 0.0,
+          "parent_busy_share": float(R["calls_while_child"].sum() / max(R["calls"].sum(), 1))}
+    start = d["t_root_rel"].to_numpy(float)
+    end = start + d["_lat"].to_numpy(float)
+    peak = np.zeros(int(rc.max()) + 1)
+    for g, idx in pd.Series(np.arange(len(d))).groupby(rc, sort=False).indices.items():
+        peak[g] = fanout.max_overlap(start[idx], end[idx])
+    return sc, peak
+
+
 # ------------------------------------------------------------------------ summaries
 def _corr(x, y) -> float:
     if len(x) < 3 or np.std(x) == 0 or np.std(y) == 0:
@@ -601,12 +793,14 @@ def summarize(df, engine: str = "auto", lru: bool = True, schedule_seed: int = 0
     """Everything the metrics need about one set of sessions (real or synthetic).
 
     Keys: ``feats`` (session_features with EXTRA), ``calls`` (pooled per-call samples), ``scalars``
-    (Phi as numbers: hit ratios, shares, correlations), ``hit_by_pos``, ``hit_vs_gap``, ``engine``.
+    (Phi as numbers: hit ratios, shares, correlations), ``hit_by_pos``, ``hit_vs_gap``, ``engine``,
+    ``roots`` (one row per root session: block footprints, peak in-flight requests).
     """
     d = prep(df)
     if engine == "auto":
         engine = "cachesim" if _has_hashes(d) else "closed"
-    f = session_features(d, extra=True, engine=engine, prepared=d)
+    H = cache_hits(d, engine, lru=False)
+    f = session_features(d, extra=True, engine=engine, prepared=d, _unbounded=H["unbounded"])
     first = d["first"].to_numpy()
     ts = d["turn_start"].to_numpy(bool)
     known = d["turn_known"].to_numpy(bool)
@@ -629,13 +823,30 @@ def summarize(df, engine: str = "auto", lru: bool = True, schedule_seed: int = 0
     roots = f["parent_session_id"].isna().to_numpy()
     sc["spawn_share"] = float((ch[roots] > 0).mean()) if len(f) and not np.isnan(ch).all() and roots.any() else np.nan
     sc["top5_share"] = top_share(f["calls"].to_numpy())
-    H = cache_hits(d, engine, lru=False)
     for k, h in H.items():
         sc[f"hit_{k}"] = _ratio(h, inn)
     if lru:
         sc["hit_lru"] = lru_hit_ratio(d, engine, seed=schedule_seed)
     sc["kv_ttl5_mean"] = float(f["kv_ttl5"].mean()) if len(f) else np.nan
-    return {"feats": f, "calls": calls, "scalars": sc, "engine": engine,
+    # ---- second metric set
+    st, calls["precompact_prompt"] = _structure(d, f, H["unbounded"])
+    sc.update(st)
+    rc, child = _root_codes(d)
+    sc["has_parents"] = bool(child.any())
+    if engine == "cachesim" and _has_hashes(d):
+        P = root_scope_pass(d)
+        kv_t, kv_s = P["kv_ttl"], P["kv_session"]
+    else:  # logical chains are per session: root scope = session scope
+        P = H
+        kv_t, kv_s = kv_blocks(d)
+    for k in H:
+        sc[f"hit_root_{k}"] = _ratio(P[k], inn)
+    sc["hit_root_children"] = _ratio(P["unbounded"][child], inn[child]) if child.any() else np.nan
+    fo, peak = _fanout_extra(d, rc)
+    sc.update(fo)
+    roots = pd.DataFrame({"kv_blocks_ttl5": kv_t, "kv_blocks_session": kv_s,
+                          "inflight_peak": peak if peak is not None else np.nan})
+    return {"feats": f, "calls": calls, "scalars": sc, "engine": engine, "roots": roots,
             "hit_by_pos": _hit_by_position(d, H["ttl5"]), "hit_vs_gap": _hit_vs_gap(d, H["ttl5"])}
 
 
@@ -657,8 +868,13 @@ def _metric_levels() -> dict:
                                         "c_tool_wait", "c_human_pause", "lag1_prompt", "lag1_prompt_within",
                                         "compaction_share", "compaction_drop", "fanout_spawn_share",
                                         "fanout_children", "fanout_max_live", "joint_energy", "top5_share"]
+    l1 += ["f_max_prompt", "c_precompact_prompt", "lag1_resid_new", "lag1_resid_tool_wait", "rewrite_share",
+           "rewrite_miss_share", "zero_new_share", "side_call_share", "fanout_children_root",
+           "fanout_sibling_call_share", "fanout_parent_busy_share", "fanout_inflight_peak"]
     l2 = ["hit_unbounded", "hit_lru", *[f"hit_ttl{m}" for m in TTLS_MIN], "hit_by_pos", "hit_vs_gap",
           "kv_ttl5", "kv_session"]
+    l2 += ["hit_root_unbounded", *[f"hit_root_ttl{m}" for m in TTLS_MIN], "hit_root_children",
+           "kv_blocks_ttl5", "kv_blocks_session"]
     nov = ["novelty_nn_median", "novelty_dup_share", "novelty_heldout_median", "novelty_median_ratio", "novelty_ks"]
     return {**{m: "L1" for m in l1}, **{m: "L2" for m in l2}, **{m: "novelty" for m in nov}}
 
@@ -685,10 +901,16 @@ def compare_summaries(R: dict, S: dict) -> dict:
         e[k] = abs(a[k] - b[k])
     # a side without any compaction has a drop of 0: a generator that never compacts is charged the full real drop
     e["compaction_drop"] = float(abs(np.nan_to_num(a["compaction_drop"]) - np.nan_to_num(b["compaction_drop"])))
-    e["fanout_spawn_share"] = abs(a["spawn_share"] - b["spawn_share"])
+    # Reference with parent links, synthetic set without any: charged as "nothing spawns" (0), not NaN.
+    fan = bool(a.get("has_parents")) and not b.get("has_parents")
+
+    def zero(x):
+        x = np.asarray(x, dtype=float)
+        return np.zeros(1) if fan and (len(x) == 0 or np.isnan(x).all()) else x
+    e["fanout_spawn_share"] = abs(a["spawn_share"] - (0.0 if fan else b["spawn_share"]))
     sp_r, sp_s = fr[fr["children"] > 0], fs[fs["children"] > 0]
-    e["fanout_children"] = w1(sp_r["children"], sp_s["children"])
-    e["fanout_max_live"] = w1(sp_r["max_live_children"], sp_s["max_live_children"])
+    e["fanout_children"] = w1(sp_r["children"], zero(sp_s["children"]))
+    e["fanout_max_live"] = w1(sp_r["max_live_children"], zero(sp_s["max_live_children"]))
     e["joint_energy"] = joint_distance(fr, fs)
     e["top5_share"] = abs(a["top5_share"] - b["top5_share"])
     for k in ["unbounded", "lru", *[f"ttl{m}" for m in TTLS_MIN]]:
@@ -697,6 +919,30 @@ def compare_summaries(R: dict, S: dict) -> dict:
     e["hit_vs_gap"] = _mae(R["hit_vs_gap"], S["hit_vs_gap"])
     e["kv_ttl5"] = w1(fr["kv_ttl5"], fs["kv_ttl5"])
     e["kv_session"] = w1(fr["kv_session"], fs["kv_session"])
+    # ---- second metric set (summaries made before it existed give NaN)
+    nan = np.nan
+    e["f_max_prompt"] = w1(fr["max_prompt"], fs["max_prompt"]) if "max_prompt" in fr and "max_prompt" in fs else nan
+    pr, ps = R["calls"].get("precompact_prompt"), S["calls"].get("precompact_prompt")
+    e["c_precompact_prompt"] = w1(pr, ps) if pr is not None and ps is not None else nan
+    for k in ("lag1_resid_new", "lag1_resid_tool_wait", "rewrite_share", "rewrite_miss_share", "zero_new_share",
+              "side_call_share"):
+        e[k] = abs(a.get(k, nan) - b.get(k, nan))
+    if a.get("has_parents"):
+        root_r = fr["parent_session_id"].isna().to_numpy()
+        root_s = fs["parent_session_id"].isna().to_numpy()
+        e["fanout_children_root"] = w1(fr["children"][root_r], zero(fs["children"][root_s]))
+        for k, name in (("sibling_call_share", "fanout_sibling_call_share"), ("parent_busy_share", "fanout_parent_busy_share")):
+            e[name] = abs(a.get(k, nan) - (0.0 if fan else b.get(k, nan)))
+        e["fanout_inflight_peak"] = w1(R["roots"]["inflight_peak"], S["roots"]["inflight_peak"]) \
+            if "roots" in R and "roots" in S else nan
+        for k in ["unbounded", *[f"ttl{m}" for m in TTLS_MIN], "children"]:
+            e[f"hit_root_{k}"] = abs(a.get(f"hit_root_{k}", nan) - b.get(f"hit_root_{k}", nan))
+    else:
+        for k in ("fanout_children_root", "fanout_sibling_call_share", "fanout_parent_busy_share", "fanout_inflight_peak",
+                  "hit_root_unbounded", *[f"hit_root_ttl{m}" for m in TTLS_MIN], "hit_root_children"):
+            e[k] = nan
+    for k in ("kv_blocks_ttl5", "kv_blocks_session"):
+        e[k] = w1(R["roots"][k], S["roots"][k]) if "roots" in R and "roots" in S else nan
     return {k: float(v) for k, v in e.items()}
 
 
@@ -729,6 +975,20 @@ def compare(real_df, synth_df, train_df=None, engine: str = "auto", lru: bool = 
       hit_vs_gap           MAE over idle-gap bins (``GAP_LABELS``) of the same
       kv_ttl5, kv_session  W1 (log) of the per-session KV footprint in block-seconds
     Novelty (only with ``train_df``; ``real_df`` plays the held-out set): see ``novelty``.
+    Second set (definitions in the module docstring)
+      f_max_prompt         W1 (log) of the per-session largest prompt
+      c_precompact_prompt  W1 (log) of the prompt just before a flagged compaction
+      lag1_resid_new, lag1_resid_tool_wait   |diff| of the lag-1 correlation of per-call residuals
+      rewrite_share, zero_new_share          |diff| of the share of non-first calls
+      rewrite_miss_share   |diff| of the share of unbounded-cache miss tokens carried by rewrites
+      side_call_share      |diff| of the share of calls that are side calls
+      fanout_children_root W1 (log) of children per ROOT session (zeros included)
+      fanout_sibling_call_share   |diff| of the share of child calls started while a sibling is alive
+      fanout_parent_busy_share    |diff| of the share of root calls started while a child is alive
+      fanout_inflight_peak W1 (log) of the peak number of requests in flight per root
+      hit_root_unbounded, hit_root_ttl{1,5,10,60}   |diff| of the hit ratio with one cache per root
+      hit_root_children    the same over the calls of child sessions only (unbounded)
+      kv_blocks_ttl5, kv_blocks_session      W1 (log) of distinct resident block-seconds per root
     """
     real_df, synth_df = _as_frame(real_df), _as_frame(synth_df)
     if engine == "auto":
@@ -810,6 +1070,8 @@ def anchor_bad(train_df: pd.DataFrame, n_sessions: int, seed: int = 0) -> pd.Dat
         "is_error": None, "latency_s": lat})
     if "model" in d:
         out["model"] = np.repeat(draw(d["model"].to_numpy())[first], lens)
+    if "turn_idx" not in d or d["turn_idx"].isna().all():  # the source has no turn labels (Weka): the anchor cannot invent them
+        out["turn_idx"] = None
     return out
 
 

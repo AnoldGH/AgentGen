@@ -36,7 +36,7 @@ class Call:
     in_tokens: int            # full prompt length
     new_tokens: int           # tokens appended since the previous call of this session
     out_tokens: int
-    hash_ids: list[int] | None  # 64-token blocks; session-local numbering unless shared on request
+    hash_ids: list[int] | None  # 64-token blocks; numbered per ROOT session (a root and its children share one namespace); shared across roots only on request
     tool_category: str | None
     spawns: list[str]         # ids of child sessions started by this call's response
     compaction: bool = False  # this call follows a compaction
