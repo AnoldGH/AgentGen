@@ -23,3 +23,11 @@ experiments/*/out/**/*.mooncake.jsonl
 .pytest_cache/
 experiments/sessions/out/_anchors/
 experiments/sessions/out/_anchors_*/
+cluster/logs/
+cluster/units/
+.venv/
+agentgen_data.tar
+agentgen.bundle
+experiments/sessions/decision/out/quick/
+experiments/sessions/enrich/out_quick/
+experiments/sessions/enrich/out/cache/
