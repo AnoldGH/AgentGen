@@ -31,3 +31,18 @@ agentgen.bundle
 experiments/sessions/decision/out/quick/
 experiments/sessions/enrich/out_quick/
 experiments/sessions/enrich/out/cache/
+
+# The repository stores code and the README only. Reports, notes, decks and results stay local.
+/midreport/
+/report/
+/PLAN*.md
+/CONTRACT*.md
+/HANDOFF.md
+*_NOTES.md
+CORE_REQUESTS.md
+cluster/README.md
+experiments/**/out/
+experiments/sessions/enrich/out/
+presentation/figs/
+*.pptx
+*.pdf
